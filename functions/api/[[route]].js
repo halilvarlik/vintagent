@@ -205,9 +205,11 @@ export async function onRequest({ request, env, params }) {
           snap = it;
           return { data: l.filter(i => i.id !== b.id), del: (it.photos || []).filter(p => /^images\//.test(p)) };
         } });
-        // Muhasebe kaydı silinmez, "ilan silindi" olarak işaretlenir
+        // Satılmış ilanın muhasebe kaydı silinmez, "ilan silindi" olarak işaretlenir; satılmamışsa kayıt da kaldırılır
         const finance = await priv.commit({ message: `İlan silindi: ${snap.title || ""}`, mutate: fin => {
-          if (fin[b.id]) fin[b.id] = { ...fin[b.id], deleted: true, title: snap.title, category: snap.category, updated_at: now() };
+          const f = fin[b.id];
+          if (f && f.sale_price != null) fin[b.id] = { ...f, deleted: true, title: snap.title, category: snap.category, updated_at: now() };
+          else if (f) delete fin[b.id];
           return { data: fin };
         } });
         return json({ ok: true, items, finance });

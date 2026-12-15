@@ -74,7 +74,7 @@ Her kayıttan sonra sitede görünmesi 1–2 dakika sürer.
 - Her ilanın formunda **"Alış ve satış · sadece sen görürsün"** bölümü var: alış fiyatı, alış tarihi, masraf (tamir, bakım, kargo), satış fiyatı, satış tarihi, not. Kâr ve marj yazarken anında hesaplanır.
 - Paneldeki **Kâr / zarar** sekmesi: bu ay, geçen ay, son 3 ay, bu yıl ya da tüm zamanlar için satılan adet, ciro, maliyet, net kâr ve ortalama marj; son 12 ayın kâr grafiği; satılan her enstrümanın tablosu; stoktaki malın alış değeri.
 - **Excel'e aktar (CSV)** butonu tüm kayıtları Excel'in açabileceği bir dosya olarak indirir (muhasebeci için).
-- İlan silinse bile kâr/zarar kaydı silinmez, raporda "ilan silindi" notuyla kalır.
+- **Satılmış** bir ilan silinse bile kâr/zarar kaydı silinmez, raporda "ilan silindi" notuyla kalır. Satılmamış bir ilan silinirse alış kaydı da silinir.
 - Alış fiyatı girilmemiş satışlar kâra dahil edilmez; rapor bunları ayrıca uyarır.
 
 ---
