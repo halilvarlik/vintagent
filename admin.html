@@ -5,39 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Vintagent panel</title>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,100..900;1,62..125,100..900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--ivory:#F1F1EE;--paper:#E3E4E0;--char:#141414;--tob:#3c4a50;--bur:#2D6678;--brass:#86B2C0;--mute:#5d6163;--line:#d4d5d0}
+:root{color-scheme:light;--ivory:#FFFFFF;--paper:#F3F0EC;--char:#1B1714;--tob:#6B4A33;--bur:#8A5A2B;--brass:#D1A25A;--mute:#6B635B;--line:#E2DDD6}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--ivory);color:var(--char);font:16px/1.5 Archivo,system-ui,sans-serif}
-h1,h2{font-family:Archivo,system-ui,sans-serif;font-weight:700;font-stretch:112%;margin:0;line-height:1.1}
-.mono{font-family:Archivo,sans-serif;font-size:13px}
+body{margin:0;background:var(--ivory);color:var(--char);font:16px/1.5 "Libre Franklin",system-ui,sans-serif}
+h1,h2{font-family:"Libre Franklin",system-ui,sans-serif;font-weight:700;margin:0;line-height:1.1}
+.mono{font-family:"Libre Franklin",sans-serif;font-size:13px}
 header{background:var(--char);color:var(--ivory);padding:14px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{font-size:20px;font-weight:800;font-stretch:125%;letter-spacing:.12em;margin-right:auto}
-header h1 small{font:500 11px Archivo;letter-spacing:.2em;color:var(--brass);margin-left:10px}
+header h1{font-size:20px;font-weight:800;letter-spacing:.12em;margin-right:auto}
+header h1 small{font:500 11px "Libre Franklin";letter-spacing:.2em;color:var(--brass);margin-left:10px}
 main{max-width:1000px;margin:0 auto;padding:22px max(4vw,16px) 70px}
-.btn{min-height:44px;padding:0 18px;border:1px solid var(--char);border-radius:2px;font:500 15px Archivo;cursor:pointer;background:transparent;color:var(--char);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--char);border-radius:2px;font:500 15px "Libre Franklin";cursor:pointer;background:transparent;color:var(--char);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .btn.solid{background:var(--bur);border-color:var(--bur);color:#fff}
 .btn.red{border-color:var(--bur);color:var(--bur)}
 .btn:disabled{opacity:.5;cursor:wait}
-header .btn{color:var(--ivory);border-color:rgba(241,241,238,.45)}
-input,select,textarea{width:100%;min-height:44px;font:16px Archivo;padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:#fbfbf9;color:var(--char)}
+header .btn{color:var(--ivory);border-color:rgba(255,255,255,.45)}
+input,select,textarea{width:100%;min-height:44px;font:16px "Libre Franklin";padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:#FFFFFF;color:var(--char)}
 textarea{min-height:110px;resize:vertical}
 label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
-.box{background:#f8f8f6;border:1px solid var(--line);padding:clamp(16px,3vw,26px)}
+.box{background:#FAF8F6;border:1px solid var(--line);padding:clamp(16px,3vw,26px)}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
 .msg{padding:10px 14px;margin:0 0 14px;display:none;border:1px solid}
-.msg.on{display:block}.msg.err{background:#f3dcdc;color:#234f5e}.msg.ok{background:#e3ecd9;color:#2f4a22}
+.msg.on{display:block}.msg.err{background:#f3dcdc;color:#6E4620}.msg.ok{background:#e3ecd9;color:#2f4a22}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
 .top h2{font-size:34px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
-.tabs button{min-height:38px;padding:0 12px;border:1px solid var(--line);background:transparent;cursor:pointer;font:500 14px Archivo;border-radius:2px}
+.tabs button{min-height:38px;padding:0 12px;border:1px solid var(--line);background:transparent;cursor:pointer;font:500 14px "Libre Franklin";border-radius:2px}
 .tabs button[aria-pressed=true]{background:var(--char);color:var(--ivory);border-color:var(--char)}
 .list{display:grid;gap:8px}
-.item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);background:#fbfbf9;padding:10px}
+.item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);background:#FFFFFF;padding:10px}
 .item img,.item .noimg{width:72px;height:72px;object-fit:cover;background:var(--paper)}
-.item h3{margin:0;font:600 20px Archivo,sans-serif}
+.item h3{margin:0;font:600 20px "Libre Franklin",sans-serif}
 .item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end;align-items:center}
 .item select{width:auto;min-height:40px;padding:6px 8px}
 .star{color:var(--brass)}
@@ -46,13 +46,13 @@ label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
 .thumbs figure{margin:0;position:relative;width:100px}
 .thumbs img{width:100px;height:100px;object-fit:cover}
 .thumbs figcaption{display:flex;gap:4px;margin-top:4px}
-.thumbs button{flex:1;min-height:32px;border:1px solid var(--line);background:#fbfbf9;cursor:pointer;font-size:12px}
-.thumbs .cover{position:absolute;top:4px;left:4px;background:var(--char);color:var(--ivory);font:11px Archivo;padding:2px 6px}
+.thumbs button{flex:1;min-height:32px;border:1px solid var(--line);background:#FFFFFF;cursor:pointer;font-size:12px}
+.thumbs .cover{position:absolute;top:4px;left:4px;background:var(--char);color:var(--ivory);font:11px "Libre Franklin";padding:2px 6px}
 .hint{color:var(--mute);font-size:14px;margin:6px 0 0}
 .check{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:500}
 .check input{width:22px;height:22px;min-height:0;accent-color:var(--bur)}
 fieldset{border:1px solid var(--line);padding:4px 16px 16px;margin:18px 0 0}
-legend{font:600 20px Archivo,sans-serif;padding:0 6px}
+legend{font:600 20px "Libre Franklin",sans-serif;padding:0 6px}
 [hidden]{display:none!important}
 </style>
 </head>
