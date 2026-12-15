@@ -43,8 +43,8 @@ label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
 .star{color:var(--brass)}
 @media(max-width:600px){.item{grid-template-columns:60px minmax(0,1fr)}.item img,.item .noimg{width:60px;height:60px}.item .acts{grid-column:1/-1;justify-content:start}}
 .thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
-.thumbs figure{margin:0;position:relative;width:100px}
-.thumbs img{width:100px;height:100px;object-fit:cover}
+.thumbs figure{margin:0;position:relative;width:132px}
+.thumbs img{width:132px;height:132px;object-fit:cover}
 .thumbs figcaption{display:flex;gap:4px;margin-top:4px}
 .thumbs button{flex:1;min-height:32px;border:1px solid var(--line);background:#262019;color:var(--ink);cursor:pointer;font-size:12px}
 .thumbs .cover{position:absolute;top:4px;left:4px;background:var(--bur);color:#1E1915;font:11px "Libre Franklin";padding:2px 6px}
@@ -54,6 +54,11 @@ label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
 fieldset{border:1px solid var(--line);padding:4px 16px 16px;margin:18px 0 0}
 legend{font:600 20px "Libre Franklin",sans-serif;padding:0 6px}
 [hidden]{display:none!important}
+.drop{outline:2px dashed var(--brass);outline-offset:4px;background:rgba(217,174,106,.06)}
+.thumbs button,.tabs button,.item select{font-family:inherit}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#f_photos:focus-visible+*,label[for=f_photos]:focus-within{outline:2px solid var(--brass)}
+@media(max-width:520px){header{flex-wrap:nowrap;gap:8px}header h1{font-size:16px;letter-spacing:.08em}header h1 small{display:none}header .btn{padding:0 12px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -107,9 +112,10 @@ legend{font:600 20px "Libre Franklin",sans-serif;padding:0 6px}
         <label for="f_desc">Hikâyesi / açıklama</label>
         <textarea id="f_desc" maxlength="5000" placeholder="Sesi, çalınabilirliği, geçmişi, kusurları…"></textarea>
       </fieldset>
-      <fieldset><legend>Fotoğraflar</legend>
-        <input id="f_photos" type="file" accept="image/*" multiple>
-        <p class="hint">Önden, arkadan, kafa, seri no, elektronik, kusurlar, kılıf… İlk fotoğraf kapak olur. Yüklenirken otomatik küçültülür.</p>
+      <fieldset id="photoBox"><legend>Fotoğraflar</legend>
+        <label for="f_photos" class="btn solid" style="width:100%;cursor:pointer">+ Fotoğraf ekle</label>
+        <input id="f_photos" type="file" accept="image/*" multiple class="vh">
+        <p class="hint">Bilgisayarda fotoğrafları bu kutunun içine sürükleyip bırakabilirsin. Önden, arkadan, kafa, seri no, elektronik, kusurlar, kılıf… İlk fotoğraf kapak olur, yüklenirken otomatik küçültülür.</p>
         <div class="thumbs" id="thumbs"></div>
       </fieldset>
       <button class="btn solid" style="width:100%;margin-top:22px" id="saveBtn">Kaydet</button>
@@ -230,13 +236,19 @@ $("thumbs").addEventListener("click", e => {
   if (b.dataset.a === "cover") photos.unshift(photos.splice(i, 1)[0]);
   drawThumbs();
 });
-$("f_photos").onchange = async e => {
-  for (const f of e.target.files) {
-    try { const blob = await shrink(f); photos.push({ file: blob, url: URL.createObjectURL(blob) }); }
-    catch { say(f.name + " okunamadı, başka bir fotoğraf dene."); }
+async function addFiles(files) {
+  for (const f of files) {
+    if (!/^image\//.test(f.type) && !/\.(jpe?g|png|webp|heic|heif|gif)$/i.test(f.name)) continue;
+    try { const blob = await shrink(f); photos.push({ file: blob, url: URL.createObjectURL(blob) }); drawThumbs(); }
+    catch { say(f.name + " okunamadı. iPhone'dan gelen HEIC fotoğrafsa JPEG olarak kaydedip tekrar dene."); }
   }
-  e.target.value = ""; drawThumbs();
-};
+}
+$("f_photos").onchange = async e => { await addFiles([...e.target.files]); e.target.value = ""; };
+const box = $("photoBox");
+["dragenter","dragover"].forEach(t => box.addEventListener(t, e => { e.preventDefault(); box.classList.add("drop"); }));
+["dragleave","drop"].forEach(t => box.addEventListener(t, e => { e.preventDefault(); if (t === "drop" || !box.contains(e.relatedTarget)) box.classList.remove("drop"); }));
+box.addEventListener("drop", e => addFiles([...(e.dataTransfer?.files || [])]));
+window.addEventListener("dragover", e => e.preventDefault()); window.addEventListener("drop", e => e.preventDefault());
 // fotoğrafı en fazla 1800px'e küçültüp JPEG yapar
 function shrink(file) {
   return new Promise((res, rej) => {
