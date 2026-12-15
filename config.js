@@ -1,9 +1,9 @@
 // ===== VINTAGENT — AYARLAR =====
-// Kurulumda sadece GITHUB_OWNER ve GITHUB_REPO'yu doldur (KURULUM.md'ye bak).
 // Bu dosya herkese açıktır: buraya ASLA şifre ya da GitHub erişim anahtarı yazma.
+// Panel şifresi ve GitHub anahtarı Cloudflare'de gizli değer olarak tutulur (KURULUM.md).
 
 window.VINTAGENT = {
-  // İlanların tutulduğu GitHub deposu
+  // İlanların tutulduğu GitHub deposu (panelde fotoğraf önizlemesi için)
   GITHUB_OWNER: "halilvarlik",
   GITHUB_REPO: "vintagent",  // depo adı
   GITHUB_BRANCH: "main",

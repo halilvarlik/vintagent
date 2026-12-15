@@ -61,12 +61,13 @@ legend{font:600 20px "Cormorant Garamond",serif;padding:0 6px}
 <main>
   <div class="msg" id="msg" role="status"></div>
 
-  <section id="loginView" class="box" hidden style="max-width:520px;margin:30px auto">
+  <section id="loginView" class="box" hidden style="max-width:420px;margin:30px auto">
     <h2 style="font-size:32px">Giriş</h2>
-    <p class="hint">Panel, ilanları GitHub deposuna yazar. Giriş için bir kez GitHub erişim anahtarını yapıştır; bu cihaz hatırlar. Anahtarı nasıl oluşturacağın KURULUM.md'de yazıyor.</p>
     <form id="loginForm">
-      <label for="token">GitHub erişim anahtarı</label><input id="token" type="password" autocomplete="off" spellcheck="false" required placeholder="github_pat_…">
+      <input type="text" name="username" value="vintagent" autocomplete="username" hidden>
+      <label for="pass">Şifre</label><input id="pass" type="password" autocomplete="current-password" required>
       <button class="btn solid" style="width:100%;margin-top:18px" id="loginBtn">Giriş yap</button>
+      <p class="hint">Giriş bu cihazda 30 gün hatırlanır.</p>
     </form>
   </section>
 
@@ -126,79 +127,42 @@ const CONDS = ["Mint","Excellent","Very Good","Good","Fair","Project"];
 const ORIG = ["Tamamen orijinal","Büyük ölçüde orijinal","Modifiyeli","Restore edilmiş","Bilinmiyor"];
 const STAT = {taslak:"Taslak",satista:"Satışta",rezerve:"Rezerve",satildi:"Satıldı"};
 const O = C.GITHUB_OWNER, R = C.GITHUB_REPO, B = C.GITHUB_BRANCH || "main";
-const DATA = "data/listings.json", TKEY = "vintagent_token";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tl = n => n == null || n === "" ? "Fiyat için sorunuz" : Number(n).toLocaleString("tr-TR") + " TL";
 const nm = i => i.title || [i.year, i.brand, i.model].filter(Boolean).join(" ");
 const show = v => ["loginView","listView","formView"].forEach(x => $(x).hidden = x !== v);
 const isImg = p => typeof p === "string" && /^images\/[A-Za-z0-9._\/-]+$/.test(p);
-const imgUrl = p => isImg(p) ? `https://raw.githubusercontent.com/${O}/${R}/${B}/${p}` : (String(p).startsWith("https://") ? p : "");
+const imgUrl = p => isImg(p) ? (O ? `https://raw.githubusercontent.com/${O}/${R}/${B}/${p}` : p) : "";
 function say(t, ok) { const m = $("msg"); m.textContent = t; m.className = "msg on " + (ok ? "ok" : "err"); clearTimeout(say.t); say.t = setTimeout(() => m.className = "msg", ok ? 5000 : 10000); }
-const store = { get: () => { try { return localStorage.getItem(TKEY) || ""; } catch { return ""; } },
-                set: v => { try { v ? localStorage.setItem(TKEY, v) : localStorage.removeItem(TKEY); } catch {} } };
 
 $("f_cat").innerHTML = CATS.map(c => `<option>${esc(c)}</option>`).join("");
 $("f_cond").innerHTML = '<option value="">Belirtilmedi</option>' + CONDS.map(c => `<option>${c}</option>`).join("");
 $("f_orig").innerHTML = ORIG.map(c => `<option>${c}</option>`).join("");
 
-if (!O || !R) { say("config.js içinde GITHUB_OWNER ve GITHUB_REPO doldurulmamış. KURULUM.md dosyasına bak."); throw new Error("config eksik"); }
-
-// ---- GitHub API ----
-let token = store.get();
-async function gh(path, opt = {}) {
-  const r = await fetch("https://api.github.com" + path, { ...opt, headers: {
-    Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
-    ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
-  if (!r.ok) { const e = new Error((await r.json().catch(() => ({}))).message || ("HTTP " + r.status)); e.status = r.status; throw e; }
-  return r.status === 204 ? null : r.json();
-}
-const repo = p => `/repos/${O}/${R}${p}`;
-function b64ToText(b64) { const bin = atob(b64.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
-function blobToB64(blob) { return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(",")[1]); f.onerror = rej; f.readAsDataURL(blob); }); }
-async function readList(ref) {
-  try { const f = await gh(repo(`/contents/${DATA}?ref=${encodeURIComponent(ref)}`)); const j = JSON.parse(b64ToText(f.content)); return Array.isArray(j) ? j : []; }
-  catch (e) { if (e.status === 404) return []; throw e; }
-}
-// Tüm değişikliği (fotoğraflar + liste) TEK commit olarak yazar; çakışmada en güncel hâli okuyup tekrar dener
-async function commit({ mutate, add = [], del = [], message }) {
-  const blobs = [];
-  for (const f of add) blobs.push({ path: f.path, sha: (await gh(repo("/git/blobs"), { method: "POST", body: JSON.stringify({ content: f.b64, encoding: "base64" }) })).sha });
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const head = (await gh(repo(`/git/ref/heads/${B}`))).object.sha;
-    const base = (await gh(repo(`/git/commits/${head}`))).tree.sha;
-    const list = mutate(await readList(head));
-    const json = await gh(repo("/git/blobs"), { method: "POST", body: JSON.stringify({ content: JSON.stringify(list, null, 2) + "\n", encoding: "utf-8" }) });
-    const entries = [{ path: DATA, mode: "100644", type: "blob", sha: json.sha }, ...blobs.map(b => ({ path: b.path, mode: "100644", type: "blob", sha: b.sha }))];
-    let tree;
-    try { tree = await gh(repo("/git/trees"), { method: "POST", body: JSON.stringify({ base_tree: base, tree: [...entries, ...del.filter(isImg).map(p => ({ path: p, mode: "100644", type: "blob", sha: null }))] }) }); }
-    catch (e) { tree = await gh(repo("/git/trees"), { method: "POST", body: JSON.stringify({ base_tree: base, tree: entries }) }); } // silinecek dosya zaten yoksa
-    const c = await gh(repo("/git/commits"), { method: "POST", body: JSON.stringify({ message, tree: tree.sha, parents: [head] }) });
-    try { await gh(repo(`/git/refs/heads/${B}`), { method: "PATCH", body: JSON.stringify({ sha: c.sha }) }); return list; }
-    catch (e) { if (e.status !== 422 && e.status !== 409) throw e; }
-  }
-  throw new Error("Aynı anda başka bir değişiklik yapıldı. Sayfayı yenileyip tekrar dene.");
+// ---- sunucu ----
+async function api(path, body) {
+  const r = await fetch("/api/" + path, body === undefined ? { credentials: "same-origin" } :
+    { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Vintagent": "1" }, body: JSON.stringify(body) });
+  const j = await r.json().catch(() => ({ ok: false, error: "Sunucuya ulaşılamadı." }));
+  if (r.status === 401 && path !== "login") { show("loginView"); $("logout").hidden = true; }
+  if (!j.ok) { const e = new Error(j.error || "Bir hata oldu."); e.status = r.status; throw e; }
+  return j;
 }
 
 // ---- giriş ----
 $("loginForm").onsubmit = async e => {
   e.preventDefault(); $("loginBtn").disabled = true;
-  token = $("token").value.trim();
-  try {
-    const r = await gh(repo(""));
-    if (!r.permissions || !r.permissions.push) throw new Error("Bu anahtarın depoya yazma izni yok. Anahtarda 'Contents: Read and write' iznini seç.");
-    store.set(token); $("token").value = ""; start();
-  } catch (err) { token = ""; say(err.status === 401 ? "Anahtar geçersiz ya da süresi dolmuş." : err.status === 404 ? `Depo bulunamadı (${O}/${R}) ya da anahtar bu depoya erişemiyor.` : err.message); }
+  try { await api("login", { password: $("pass").value }); $("pass").value = ""; await start(); }
+  catch (err) { say(err.message); }
   $("loginBtn").disabled = false;
 };
-$("logout").onclick = () => { store.set(""); token = ""; $("logout").hidden = true; show("loginView"); };
+$("logout").onclick = async () => { await api("logout", {}).catch(() => {}); $("logout").hidden = true; show("loginView"); };
 
 let items = [], editing = null, photos = [], tab = "hepsi";
 async function start() {
-  if (!token) return show("loginView");
-  $("logout").hidden = false; show("listView");
-  try { const head = (await gh(repo(`/git/ref/heads/${B}`))).object.sha; items = await readList(head); renderList(); }
-  catch (e) { if (e.status === 401) { store.set(""); token = ""; show("loginView"); return say("Anahtarın süresi dolmuş ya da geçersiz. Yeni anahtarla giriş yap."); } say("Envanter okunamadı: " + e.message); }
+  try { items = (await api("list")).items; $("logout").hidden = false; show("listView"); renderList(); }
+  catch (err) { if (err.status !== 401) say(err.message); show("loginView"); }
 }
 
 const sortList = l => [...l].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
@@ -217,15 +181,15 @@ function renderList() {
         <button class="btn" data-act="edit">Düzenle</button>
         <button class="btn red" data-act="del">Sil</button>
       </div></div>`;
-  }).join("") : '<p class="hint">Burada kayıt yok.</p>';
+  }).join("") : '<p class="hint">Burada kayıt yok. "+ Yeni enstrüman" ile ilk ilanı ekle.</p>';
 }
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; renderList(); } });
 $("list").addEventListener("change", async e => {
   const sel = e.target; if (sel.dataset.act !== "status") return;
   const id = sel.closest(".item").dataset.id, st = sel.value; sel.disabled = true;
   try {
-    items = await commit({ message: `Durum: ${st}`, mutate: l => l.map(i => i.id === id ? { ...i, status: st } : i) });
-    renderList(); say(st === "satildi" ? "Satıldı olarak işaretlendi, arşive taşınıyor. Sitede 1–2 dakika içinde görünür." : "Durum güncellendi. Sitede 1–2 dakika içinde görünür.", true);
+    items = (await api("save", { op: "status", id, status: st })).items; renderList();
+    say(st === "satildi" ? "Satıldı olarak işaretlendi, arşive taşınıyor. Sitede 1–2 dakika içinde görünür." : "Durum güncellendi. Sitede 1–2 dakika içinde görünür.", true);
   } catch (err) { say("Durum değişmedi: " + err.message); renderList(); }
 });
 $("list").addEventListener("click", async e => {
@@ -235,10 +199,8 @@ $("list").addEventListener("click", async e => {
   if (b.dataset.act === "del") {
     if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Emin misin?"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Sil"; }, 4000); return; }
     b.disabled = true;
-    try {
-      items = await commit({ message: `Sil: ${nm(it)}`, del: it.photos || [], mutate: l => l.filter(i => i.id !== id) });
-      renderList(); say("Kayıt silindi. (Satılanları silmek yerine 'Satıldı' yaparsan arşivde kalır.)", true);
-    } catch (err) { say("Silinemedi: " + err.message); b.disabled = false; }
+    try { items = (await api("save", { op: "delete", id })).items; renderList(); say("Kayıt silindi. (Satılanları silmek yerine 'Satıldı' yaparsan arşivde kalır.)", true); }
+    catch (err) { say("Silinemedi: " + err.message); b.disabled = false; }
   }
 });
 
@@ -288,34 +250,23 @@ function shrink(file) {
     img.onerror = rej; img.src = URL.createObjectURL(file);
   });
 }
-const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, "").slice(0, 12);
+function blobToB64(blob) { return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(",")[1]); f.onerror = rej; f.readAsDataURL(blob); }); }
 
 $("form").onsubmit = async e => {
   e.preventDefault();
   const btn = $("saveBtn"); btn.disabled = true; btn.textContent = "Kaydediliyor…";
   try {
-    const id = editing?.id || uid(), add = [], paths = [];
+    const add = [], order = [];
     for (const p of photos) {
-      if (!p.file) { paths.push(p.path); continue; }
-      const path = `images/${new Date().getFullYear()}/${id}-${uid().slice(0, 6)}.jpg`;
-      add.push({ path, b64: await blobToB64(p.file) }); paths.push(path);
+      if (p.file) { order.push({ add: add.length }); add.push(await blobToB64(p.file)); }
+      else order.push({ path: p.path });
     }
-    const n = v => v === "" ? null : Number(v), t = id => $(id).value.trim() || null;
-    const row = { id, brand: t("f_brand"), model: t("f_model"), year: n($("f_year").value), country: t("f_country"), category: $("f_cat").value,
-      price: n($("f_price").value), condition: $("f_cond").value || null, originality: $("f_orig").value, status: $("f_status").value,
-      featured: $("f_feat").checked, specs: t("f_specs"), description: t("f_desc"), photos: paths,
-      created_at: editing?.created_at || new Date().toISOString() };
-    row.title = [row.year, row.brand, row.model].filter(Boolean).join(" ");
-    const removed = (editing?.photos || []).filter(p => !paths.includes(p));
-    items = await commit({
-      message: (editing ? "Düzenle: " : "Yeni: ") + row.title, add, del: removed,
-      mutate: l => {
-        let out = l.filter(i => i.id !== id);
-        if (row.featured) out = out.map(i => i.featured ? { ...i, featured: false } : i);
-        return [row, ...out];
-      }
-    });
-    say(row.status === "taslak" ? "Taslak kaydedildi (sitede görünmüyor)." : "Kaydedildi. Sitede 1–2 dakika içinde görünür.", true);
+    const item = { brand: $("f_brand").value, model: $("f_model").value, year: $("f_year").value, country: $("f_country").value,
+      category: $("f_cat").value, price: $("f_price").value, condition: $("f_cond").value, originality: $("f_orig").value,
+      status: $("f_status").value, featured: $("f_feat").checked, specs: $("f_specs").value, description: $("f_desc").value };
+    const r = await api("save", { op: "upsert", id: editing?.id, item, add, photos: order });
+    items = r.items;
+    say(item.status === "taslak" ? "Taslak kaydedildi (sitede görünmüyor)." : "Kaydedildi. Sitede 1–2 dakika içinde görünür.", true);
     show("listView"); renderList();
   } catch (err) { say("Kaydedilemedi: " + err.message); }
   btn.disabled = false; btn.textContent = "Kaydet";

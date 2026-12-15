@@ -1,88 +1,82 @@
-# Vintagent sitesi — kurulum (ücretsiz, GitHub + Cloudflare Pages)
+# Vintagent sitesi — kurulum ve kullanım
 
-Toplam süre: yaklaşık 20 dakika. Hiçbir adımda kart bilgisi gerekmez. Veritabanı yok: ilanlar `data/listings.json` dosyasında, fotoğraflar `images/` klasöründe, hepsi GitHub deposunda durur.
+Site: **https://vintagent.pages.dev**
+Panel: **https://vintagent.pages.dev/admin**
 
-**Nasıl çalışıyor?**
-- Müşteriler siteyi görür, hesap açamaz, hiçbir şey değiştiremez.
-- Erkan abi `admin.html` panelinden ilan ekler. Panel değişikliği GitHub'a tek bir kayıt (commit) olarak yazar.
-- Cloudflare Pages her kayıttan sonra siteyi kendiliğinden günceller (1–2 dakika).
-- Yazma yetkisi sadece Erkan abinin cihazına bir kez girilen **GitHub erişim anahtarında** olur.
+## Nasıl çalışıyor?
 
-**Dosyalar**
-- `index.html`: vitrin
-- `admin.html`: yönetim paneli
-- `config.js`: ayarlar (GitHub kullanıcı adı, WhatsApp numarası)
-- `data/listings.json`: ilanlar (panel yönetir, elle düzenlemene gerek yok)
-- `images/`: fotoğraflar (panel yönetir)
+- İlanlar `data/listings.json` dosyasında, fotoğraflar `images/` klasöründe durur. Hepsi bu GitHub deposunda.
+- Site **Cloudflare Pages** üzerinden yayınlanır. Depoya her değişiklik geldiğinde site 1–2 dakikada kendiliğinden güncellenir.
+- Erkan abi panele **sadece şifreyle** girer. Git, GitHub ya da kod bilmesine gerek yok.
+- GitHub erişim anahtarı ve panel şifresi Cloudflare'de **gizli değer (secret)** olarak durur. Tarayıcıya hiç gelmez, kodda ya da depoda yazmaz.
+- Müşteriler hesap açamaz, hiçbir şey değiştiremez. Şifresiz gelen her kayıt isteğini sunucu reddeder.
 
-`index.html`'e bilgisayarda çift tıklarsan site örnek ürünlerle açılır. Bu sadece önizleme içindir.
+## Dosyalar
 
----
-
-## 1. GitHub hesabı ve depo
-
-1. https://github.com/signup adresinden hesap aç. Dükkân Erkan abinin olduğu için onun e-postasıyla açman en iyisi.
-2. Sağ üstteki **+ → New repository**:
-   - Repository name: `vintagent`
-   - **Public** seç. Ücretsiz bağlantı için gerekli; ilanlar zaten herkese açık bilgiler.
-   - **Create repository**.
-
-## 2. config.js'i doldur ve dosyaları yükle
-
-1. Bilgisayardaki `config.js` dosyasını Not Defteri ile aç.
-2. `GITHUB_OWNER` alanına GitHub kullanıcı adını yaz (örnek: `"erkanyaman"`). `GITHUB_REPO` olarak `"vintagent"` kalabilir. Kaydet.
-3. GitHub'da yeni deponun sayfasında **uploading an existing file** bağlantısına tıkla.
-4. VintagentSite klasörünün **içindekileri** (index.html, admin.html, config.js, data klasörü, images klasörü) sürükleyip bırak. KURULUM.md'yi de yükleyebilirsin.
-5. Alttaki **Commit changes**'e bas.
-
-> Klasörde eski kurulumdan kalan `supabase-kurulum.sql` dosyası varsa onu yükleme, silebilirsin.
-
-## 3. Siteyi yayınla (Cloudflare Pages)
-
-1. https://dash.cloudflare.com/sign-up adresinden ücretsiz hesap aç.
-2. Sol menüde **Workers & Pages → Create → Pages → Connect to Git**.
-3. GitHub hesabını bağla ve `vintagent` deposunu seç.
-4. Ayarlar:
-   - Framework preset: **None**
-   - Build command: **boş bırak**
-   - Build output directory: `/`
-5. **Save and Deploy**. Bir dakika sonra site `https://vintagent.pages.dev` gibi bir adreste yayında olur (isim alınmışsa Cloudflare benzer bir ad verir).
-
-Bundan sonra depoya gelen her değişiklik siteyi kendiliğinden günceller.
-
-## 4. Panel için erişim anahtarı oluştur
-
-Bu anahtar, panelin depoya yazabilmesini sağlar. **Sadece bu depoya** ve **sadece dosya yazmaya** yetkili olacak.
-
-1. GitHub'da sağ üstte profil resmi → **Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
-2. Token name: `vintagent-panel`
-3. Expiration: en uzun seçeneği seç. Süresi dolunca yenisini oluşturup panele girmek yeterli.
-4. Repository access: **Only select repositories → vintagent**.
-5. Permissions → Repository permissions → **Contents: Read and write**. Başka izin verme.
-6. **Generate token**. Çıkan `github_pat_…` ile başlayan anahtarı kopyala. GitHub bunu bir daha göstermez.
-
-**Bu anahtarı kimseyle paylaşma, config.js'e ya da başka bir dosyaya yazma, WhatsApp'tan gönderme.** Anahtarı kullanan herkes ilanları değiştirebilir. Kaybolursa ya da biri görürse aynı sayfadan silip yenisini oluştur.
-
-## 5. Erkan abiye paneli kur
-
-1. Telefonunda `https://SITE-ADRESI/admin.html` adresini aç.
-2. Anahtarı yapıştırıp **Giriş yap**'a bas. Telefon bunu hatırlar, bir daha sormaz.
-3. Tarayıcı menüsünden **Ana ekrana ekle** derse panel uygulama gibi açılır.
-
-**Panel kullanımı:**
-- **+ Yeni enstrüman** → marka, model, yıl, menşei, kategori ve fiyatı gir → kondisyonu (Mint … Project) ve orijinalliği ayrı ayrı seç → fotoğrafları ekle → **Kaydet**.
-- **Teknik bilgiler** kutusuna her satıra bir bilgi yazılır ("Gövde: Dişbudak" gibi). Sitede bunlar "Enstrüman pasaportu" tablosunda görünür. Boş bırakılan temel alanlar sitede "Bilinmiyor" diye yazar.
-- **Taslak** seçilen ilan sitede görünmez. İlanı hazırlayıp sonra yayınlamak için kullanılır.
-- **Öne çıkan** işaretlenen enstrüman ana sayfadaki büyük bölümde gösterilir. Aynı anda sadece bir tane olur.
-- Ürün satılınca listedeki açılır menüden **Satıldı** seçmek yeterli: ilan silinmez, sitedeki **Arşiv** bölümüne taşınır. **Sil** ise kaydı ve fotoğraflarını tamamen kaldırır (iki kez basmak gerekir).
-- Her kayıttan sonra değişikliğin sitede görünmesi 1–2 dakika sürer.
+| Dosya | Ne işe yarar |
+|---|---|
+| `index.html` | Vitrin |
+| `admin.html` | Yönetim paneli |
+| `functions/api/[[route]].js` | Panelin sunucu tarafı: şifre kontrolü ve GitHub'a yazma |
+| `config.js` | Herkese açık ayarlar (WhatsApp numarası, Instagram, depo adı) |
+| `data/listings.json` | İlanlar (panel yönetir) |
+| `images/` | Fotoğraflar (panel yönetir) |
 
 ---
 
-## Bilinmesi gerekenler
+## Tek seferlik kurulum (Halil)
 
-- **Kotalar:** Cloudflare Pages'in ücretsiz planında ayda 500 güncelleme hakkı var. Paneldeki her kayıt bir güncelleme sayılır (fotoğraflar dahil tek kayıt). Bir dükkân için fazlasıyla yeterli.
-- **Depo boyutu:** Fotoğraflar yüklenirken otomatik küçültülüyor. GitHub depoların 1 GB'ın altında kalmasını öneriyor; bu, yüzlerce ilan demek.
-- **Taslaklar:** Sitede görünmez, ama depo herkese açık olduğu için teknik olarak `listings.json` içinde okunabilir. Gizli bir bilgi yazma.
-- **Yedek:** Her değişiklik GitHub'da kayıtlı. Yanlışlıkla silinen bir ilan, deponun geçmişinden (History) geri alınabilir.
-- **Alan adı (isteğe bağlı):** İleride `vintagent.com.tr` gibi bir adres istenirse Cloudflare Pages'e bağlanabilir. Bu tek ücretli kısım ve zorunlu değil.
+### 1. GitHub erişim anahtarı oluştur
+
+1. https://github.com/settings/personal-access-tokens/new adresini aç.
+2. Token name: `vintagent-panel`. Expiration: en uzun seçenek.
+3. Repository access: **Only select repositories → vintagent**.
+4. Permissions → Repository permissions → **Contents: Read and write**. Başka izin verme.
+5. **Generate token**'a bas ve `github_pat_…` ile başlayan anahtarı kopyala. Hiçbir yere yapıştırma, sadece 2. adımda kullan.
+
+### 2. Cloudflare'e gizli değerleri gir
+
+1. Cloudflare → **Workers & Pages → vintagent → Settings → Variables and Secrets**.
+2. **Add** ile iki değer ekle. Her ikisinin türü **Secret** olsun:
+   - `GITHUB_TOKEN` → 1. adımdaki anahtar
+   - `ADMIN_PASSWORD` → Erkan abinin şifresi. En az 12 karakter olsun, kolay tahmin edilmesin (örnek biçim: `Amfi-Tuvit-1966-Bordo`).
+3. Kaydet.
+4. **Deployments** sekmesinde en üstteki yayında **⋯ → Retry deployment** de. Gizli değerler ancak yeni bir yayından sonra devreye girer.
+
+### 3. Dene
+
+`https://vintagent.pages.dev/admin` adresini aç, şifreyle gir ve bir deneme ilanı ekle. 1–2 dakika sonra sitede görünmeli. Sonra o ilanı sil.
+
+---
+
+## Erkan abi için kullanım
+
+1. Telefonda **vintagent.pages.dev/admin** adresini aç, şifreyi gir. Bu cihaz 30 gün boyunca hatırlar.
+2. Tarayıcı menüsünden **Ana ekrana ekle** dersen panel uygulama gibi açılır.
+3. **+ Yeni enstrüman** → marka, model, yıl, menşei, kategori, fiyat → kondisyon ve orijinallik → fotoğraflar → **Kaydet**.
+   - İlk fotoğraf kapak olur, **Kapak yap** ile değiştirilebilir.
+   - **Teknik bilgiler**: her satıra bir bilgi, "Alan: Değer" biçiminde (ör. `Gövde: Dişbudak`). Sitede "Enstrüman pasaportu" tablosunda görünür.
+   - **Taslak** seçilen ilan sitede görünmez.
+   - **Öne çıkan** işaretlenen ilan ana sayfada büyük gösterilir. Aynı anda bir tane olur.
+4. Satılınca listedeki menüden **Satıldı** seç: ilan silinmez, **Arşiv** bölümüne taşınır.
+5. **Sil** ilanı ve fotoğraflarını tamamen kaldırır. Yanlışlıkla basılmasın diye iki kez basmak gerekir.
+
+Her kayıttan sonra sitede görünmesi 1–2 dakika sürer.
+
+---
+
+## Güvenlik
+
+- **Şifre:** Sadece Erkan abi bilsin. Değiştirmek için Cloudflare'de `ADMIN_PASSWORD`'ü güncelle ve yeniden yayınla. Şifre değişince açık olan bütün oturumlar kapanır.
+- **Telefon:** Giriş 30 gün hatırlandığı için kilidi açık telefonu eline alan biri ilan girebilir. Paneldeki **Çıkış** butonu oturumu kapatır.
+- **Yanlış şifre:** Her denemeden sonra sunucu bekletir. Uzun bir şifre tahminle bulunamaz.
+- **GitHub anahtarı:** Sadece bu depoya ve sadece dosya yazmaya yetkili. Süresi dolunca panel "GitHub anahtarı geçersiz" der: yeni anahtar oluşturup Cloudflare'deki `GITHUB_TOKEN`'ı güncelle ve yeniden yayınla.
+- **GitHub hesabı:** Asıl kilit `halilvarlik` hesabı. İki adımlı doğrulama (2FA) açık olsun, depoya başka collaborator ekleme.
+- **Depo herkese açık:** Kodu ve `listings.json`'u herkes okuyabilir (taslaklar dahil). Ama sahibi dışında kimse yazamaz. Gizli bir bilgi yazma.
+- **Yedek:** Her değişiklik GitHub geçmişinde kayıtlı. Yanlışlıkla silinen bir ilan oradan geri alınabilir.
+
+## Kotalar (ücretsiz plan)
+
+- Cloudflare Pages: ayda 500 yayın. Paneldeki her kayıt bir yayın sayılır, fotoğraflar dahil tek kayıt.
+- GitHub: deponun 1 GB altında kalması öneriliyor. Fotoğraflar otomatik küçültüldüğü için bu yüzlerce ilan demek.
+- Alan adı (isteğe bağlı): `vintagent.com.tr` gibi bir adres istenirse Cloudflare Pages'e bağlanabilir. Bu tek ücretli kısım ve zorunlu değil.
