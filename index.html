@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vintagent</title>
-<meta name="claude:search" content="Vintage gitar, bas, amfi, pedal ve preamp satan bir enstrüman dükkânının editoryal vitrin sitesi. Ziyaretçi koleksiyonu kategori, kondisyon ve fiyata göre süzer, her enstrümanın pasaportuna bakar, WhatsApp'tan sorar ya da kendi enstrümanını satmak için form doldurur; satılanlar arşivde kalır. Fildişi kağıt, kömür siyahı, tütün kahvesi, bordo ve pirinç tonlarında, 1950'ler gitar kataloğu ve müzayede evi havasında.">
+<meta name="claude:search" content="Vintage gitar, bas, amfi, pedal ve preamp satan bir enstrüman dükkânının editoryal vitrin sitesi. Ziyaretçi koleksiyonu kategori, kondisyon ve fiyata göre süzer, her enstrümanın pasaportuna bakar, WhatsApp'tan sorar ya da kendi enstrümanını satmak için form doldurur; satılanlar arşivde kalır. Gitar rafı fotoğraflı sinematik bir girişi, vintage amfi fotoğraflı editoryal bir bandı ve fildişi, kömür siyahı, tütün kahvesi, bordo ve pirinç tonlarıyla 1950'ler gitar kataloğu havası vardır.">
 <meta name="description" content="Vintage ve koleksiyonluk gitar, bas, amfi ve pedallar. Her enstrümanın bir hikâyesi var.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -59,62 +59,31 @@ nav.menu a:hover{color:var(--ivory);border-color:var(--brass)}
 </header>
 
 <style>
-.hero{background:linear-gradient(120deg,var(--char) 0 55%,#2b211a);color:var(--ivory);position:relative;overflow:hidden}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,5vw,72px);align-items:center}
-.hero .kick{color:var(--brass);font-style:italic;font:italic 500 22px "Cormorant Garamond",serif;margin-bottom:18px}
-.hero h1{font-size:clamp(48px,7vw,96px);font-weight:500;letter-spacing:-.01em}
-.hero p{font-size:18px;color:#d9cdb5;max-width:28em;margin:22px 0 32px}
+.hero{position:relative;min-height:min(86vh,820px);display:flex;align-items:flex-end;color:var(--ivory);background:var(--char);overflow:hidden}
+.hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:62% 40%;filter:saturate(.72) sepia(.22) brightness(.78) contrast(1.05)}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(24,20,17,.94) 0,rgba(24,20,17,.78) 38%,rgba(24,20,17,.15) 75%),linear-gradient(0deg,rgba(24,20,17,.85) 0,transparent 45%)}
+.hero .wrap{position:relative;z-index:1;width:100%}
+.hero .copy{max-width:640px}
+.hero .kick{font:italic 500 22px "Cormorant Garamond",serif;color:var(--brass);margin-bottom:16px}
+.hero h1{font-size:clamp(52px,7.6vw,108px);font-weight:500;letter-spacing:-.01em}
+.hero p{font-size:18px;color:#e1d6bf;max-width:30em;margin:22px 0 32px}
 .hero .cta{display:flex;gap:14px;flex-wrap:wrap}
-.hero .btn:not(.solid){color:var(--ivory);border-color:rgba(240,231,213,.45)}
+.hero .btn:not(.solid){color:var(--ivory);border-color:rgba(240,231,213,.55)}
 .hero .btn:not(.solid):hover{border-color:var(--brass);color:var(--brass)}
-.plate{position:relative;border:1px solid rgba(179,154,96,.45);padding:clamp(14px,2vw,22px);background:rgba(89,60,40,.18)}
-.plate svg{width:100%;height:auto;display:block}
-.plate figcaption{display:flex;justify-content:space-between;gap:12px;margin-top:12px;color:#b9ab8f;border-top:1px solid rgba(179,154,96,.3);padding-top:10px}
-@media(max-width:820px){.hero .wrap{grid-template-columns:1fr}}
+.hero .cap{position:absolute;right:max(5vw,16px);bottom:18px;z-index:1;color:rgba(240,231,213,.6)}
+@media(max-width:700px){.hero{min-height:88vh}.hero>img{object-position:72% 50%}.hero::after{background:linear-gradient(0deg,rgba(24,20,17,.96) 0,rgba(24,20,17,.7) 55%,rgba(24,20,17,.25) 100%)}.hero .cap{display:none}}
 </style>
 <section class="hero band">
+  <img src="assets/raf-2000.jpg" srcset="assets/raf-1000.jpg 1000w, assets/raf-2000.jpg 2000w" sizes="100vw" alt="Raf üzerinde yan yana duran, boyaları yıpranmış elektro gitarlar ve baslar" fetchpriority="high">
   <div class="wrap">
-    <div>
+    <div class="copy">
       <div class="kick">Her enstrümanın bir hikâyesi var.</div>
       <h1>Bazı enstrümanlar eskimez.</h1>
-      <p>Geçmişin karakterini, bugünün müzisyenleriyle buluşturuyoruz. Gitarlar, baslar, amfiler ve pedallar, her biri elden geçmiş ve dürüstçe tarif edilmiş.</p>
+      <p>Geçmişin karakterini, bugünün müzisyenleriyle buluşturuyoruz. Gitarlar, baslar, amfiler ve pedallar; her biri dürüstçe tarif edilmiş.</p>
       <div class="cta"><a class="btn solid" href="#koleksiyon">Koleksiyonu keşfet</a><a class="btn" href="#sat-takas">Enstrümanını sat ya da takas et</a></div>
     </div>
-    <figure class="plate" style="margin:0">
-      <svg viewBox="0 0 520 440" role="img" aria-label="Katalog gravürü tarzında çizilmiş tek kesik gövdeli elektro gitar ve arkasında tüvit kaplı lambalı amfi">
-        <defs>
-          <pattern id="hatch" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><path d="M0 0v6" stroke="#B39A60" stroke-width=".8" opacity=".55"/></pattern>
-          <pattern id="grill" width="7" height="7" patternUnits="userSpaceOnUse"><path d="M0 7 7 0M-1 1 1-1M6 8 8 6" stroke="#B39A60" stroke-width=".6" opacity=".6"/></pattern>
-          <linearGradient id="burst" x1=".2" y1=".2" x2=".8" y2=".9"><stop offset="0" stop-color="#d9a24a"/><stop offset=".55" stop-color="#8a4a22"/><stop offset="1" stop-color="#2b1810"/></linearGradient>
-        </defs>
-        <g fill="none" stroke="#B39A60" stroke-width="1.4">
-          <path d="M20 404H500"/><path d="M40 412H480" opacity=".4"/>
-          <rect x="230" y="96" width="240" height="300" rx="10"/>
-          <path d="M318 96v-16a8 8 0 0 1 8-8h48a8 8 0 0 1 8 8v16"/>
-          <rect x="244" y="110" width="212" height="40" rx="3"/>
-          <g><circle cx="268" cy="130" r="8"/><circle cx="298" cy="130" r="8"/><circle cx="328" cy="130" r="8"/><circle cx="358" cy="130" r="8"/><circle cx="388" cy="130" r="8"/><circle cx="432" cy="130" r="5"/></g>
-          <path d="M268 130l-4-5M298 130l3-5M328 130l-5-3M358 130l5-3M388 130l-1-6" stroke-width="1"/>
-          <rect x="244" y="162" width="212" height="220" rx="4" fill="url(#grill)"/>
-          <rect x="452" y="98" width="16" height="296" fill="url(#hatch)" stroke="none"/>
-        </g>
-        <text x="350" y="190" text-anchor="middle" font-family="Cormorant Garamond, Georgia, serif" font-style="italic" font-size="24" fill="#F0E7D5">Vintagent</text>
-        <g transform="rotate(-24 190 260)">
-          <path d="M150 312c-34 6-52 30-46 60 7 34 48 50 92 44 46-6 76-34 70-70-4-22-20-30-14-50 6-18 2-36-18-40-18-3-28 10-34 26-6 14-22 26-50 30z" fill="url(#burst)" stroke="#F0E7D5" stroke-width="2"/>
-          <path d="M156 322c-26 6-38 24-34 46 5 26 38 38 72 34 36-5 58-26 54-54" fill="none" stroke="#F0E7D5" stroke-width=".8" opacity=".35"/>
-          <rect x="182" y="44" width="16" height="282" fill="#3a2418" stroke="#F0E7D5" stroke-width="1.4"/>
-          <g stroke="#B39A60" stroke-width="1"><path d="M182 80h16M182 112h16M182 142h16M182 170h16M182 196h16M182 220h16M182 242h16M182 262h16M182 280h16"/></g>
-          <path d="M178 44l-4-34c0-6 4-10 10-10h12c6 0 10 4 10 10l-4 34z" fill="#211E1A" stroke="#F0E7D5" stroke-width="1.4"/>
-          <g fill="#B39A60"><circle cx="176" cy="16" r="3"/><circle cx="176" cy="28" r="3"/><circle cx="204" cy="16" r="3"/><circle cx="204" cy="28" r="3"/></g>
-          <rect x="174" y="322" width="32" height="14" rx="3" fill="#F0E7D5"/>
-          <rect x="174" y="352" width="32" height="14" rx="3" fill="#F0E7D5"/>
-          <path d="M170 382h40" stroke="#B39A60" stroke-width="4"/>
-          <g fill="#B39A60"><circle cx="230" cy="368" r="5"/><circle cx="244" cy="388" r="5"/><circle cx="222" cy="392" r="5"/></g>
-          <g stroke="#F0E7D5" stroke-width=".5" opacity=".7"><path d="M185 36V382M190 36V382M195 36V382"/></g>
-        </g>
-      </svg>
-      <figcaption class="mono"><span>Lev. I</span><span>Tek kesik gövde ve tüvit combo</span></figcaption>
-    </figure>
   </div>
+  <span class="cap mono">Gitar ve bas · Amfi · Pedal · Preamp</span>
 </section>
 
 <style>
@@ -173,16 +142,41 @@ nav.menu a:hover{color:var(--ivory);border-color:var(--brass)}
 </section>
 
 <style>
+.ethos{background:var(--char);color:var(--ivory);display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);align-items:stretch}
+.ethos figure{margin:0;position:relative;min-height:420px}
+.ethos figure img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:30% 50%}
+.ethos .txt{padding:clamp(32px,6vw,88px) max(5vw,16px);display:flex;flex-direction:column;justify-content:center}
+.ethos blockquote{margin:0;font:italic 500 clamp(32px,3.8vw,52px)/1.1 "Cormorant Garamond",serif}
+.ethos ul{list-style:none;padding:0;margin:34px 0 0;display:grid;gap:18px;border-top:1px solid rgba(179,154,96,.35);padding-top:24px}
+.ethos li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;color:#d9cdb5}
+.ethos li b{display:block;color:var(--ivory);font-weight:500}
+.ethos li span.n{color:var(--brass)}
+@media(max-width:820px){.ethos{grid-template-columns:1fr}.ethos figure{min-height:300px}}
+</style>
+<section class="ethos" aria-label="Nasıl çalışıyoruz">
+  <figure><img src="assets/vibrolux-1065.jpg" srcset="assets/vibrolux-640.jpg 640w, assets/vibrolux-1065.jpg 1065w" sizes="(max-width:820px) 100vw, 52vw" alt="Siyah tolex kaplı vintage bir lambalı amfinin krem yazılı kontrol paneli ve kahverengi ızgarası" loading="lazy"></figure>
+  <div class="txt">
+    <blockquote>Bir enstrümanı satmak, hikâyesini doğru anlatmakla başlar.</blockquote>
+    <ul>
+      <li><span class="n mono">I.</span><div><b>Kondisyon ve orijinallik ayrı yazılır</b>Mint'ten Project'e kondisyon; orijinal mi, modifiyeli mi, ayrıca belirtilir.</div></li>
+      <li><span class="n mono">II.</span><div><b>Bilinmeyen, bilinmiyor diye yazılır</b>Kusurlar, tamirler ve değişen parçalar gizlenmez.</div></li>
+      <li><span class="n mono">III.</span><div><b>Satılanlar arşivde kalır</b>Her enstrümanın sayfası ve pasaportu satıldıktan sonra da saklanır.</div></li>
+    </ul>
+  </div>
+</section>
+
+<style>
 #kategoriler{background:var(--char);color:var(--ivory)}
 #kategoriler .sec-h{border-color:rgba(179,154,96,.35)}
 #kategoriler .sec-h p{color:#b9ab8f}
 .cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:1px}
-.cats button{position:relative;min-height:220px;border:0;box-shadow:0 0 0 1px rgba(179,154,96,.4);background:var(--char);color:var(--ivory);text-align:left;padding:22px;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:end}
-.cats button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.45;transition:opacity .4s,transform .6s}
-.cats button:hover img{opacity:.6;transform:scale(1.03)}
+.cats button{position:relative;min-height:260px;border:0;box-shadow:0 0 0 1px rgba(179,154,96,.4);background:var(--char);color:var(--ivory);text-align:left;padding:22px;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:end}
+.cats button img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.55;filter:saturate(.75) sepia(.2);transition:opacity .4s,transform .6s}
+.cats button::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(0deg,rgba(24,20,17,.9),rgba(24,20,17,.1) 70%)}
+.cats button:hover img{opacity:.72}
 .cats button:hover{background:#2b241e}
-.cats b{position:relative;font:500 34px/1 "Cormorant Garamond",serif}
-.cats span{position:relative;color:var(--brass);margin-top:8px}
+.cats b{position:relative;z-index:2;font:500 34px/1 "Cormorant Garamond",serif}
+.cats span{position:relative;z-index:2;color:var(--brass);margin-top:8px}
 </style>
 <section id="kategoriler" class="band">
   <div class="wrap">
@@ -204,6 +198,8 @@ form.f .full{grid-column:1/-1}
 form.f input,form.f select,form.f textarea{min-height:44px;font:16px "DM Sans";padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:var(--ivory);color:var(--ink)}
 form.f textarea{min-height:100px;resize:vertical}
 form.f .err{color:var(--bur);font-size:14px;min-height:20px}
+.sellph{margin:28px 0 0;border:1px solid var(--line);padding:8px;background:#f5eedf}
+.sellph img{width:100%;aspect-ratio:3/2;object-fit:cover;filter:saturate(.85)}
 @media(max-width:820px){.sell{grid-template-columns:1fr}}
 @media(max-width:520px){form.f{grid-template-columns:1fr}}
 </style>
@@ -213,6 +209,7 @@ form.f .err{color:var(--bur);font-size:14px;min-height:20px}
       <h2>Her enstrümanın bir hikâyesi var. Sıradaki sizinki olabilir.</h2>
       <p class="lead">Satmak ya da takas etmek istediğin bir gitar, bas, amfi veya pedal mı var? Bilgileri doldur; form, mesajı WhatsApp'ta hazır açar.</p>
       <ol><li>Formu doldur ve gönder.</li><li>WhatsApp'ta açılan mesaja fotoğrafları ekle.</li><li>Değerlendirip sana dönelim.</li></ol>
+      <figure class="sellph"><img src="assets/pedallar-900.jpg" srcset="assets/pedallar-900.jpg 900w, assets/pedallar-1800.jpg 1800w" sizes="(max-width:820px) 100vw, 40vw" alt="Ahşap zeminde kablolarla bağlı efekt pedalları ve mavi bir elektro gitar" loading="lazy"></figure>
     </div>
     <form class="f" id="sellForm" novalidate>
       <label>Adın<input id="s_name" autocomplete="name" required></label>
@@ -409,14 +406,21 @@ function renderFeat() {
       <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span style="font:600 30px 'Cormorant Garamond',serif">${esc(tl(f.price))}</span><button class="btn solid" data-open="${esc(f.id)}">Enstrümanı incele</button></div>
     </div>`;
 }
+const CAT_IMG = {
+  "Elektro Gitar": ["assets/pedallar-900.jpg", "88% 50%", 1.5],
+  "Bas Gitar": ["assets/raf-1000.jpg", "50% 60%", 1],
+  "Amfi": ["assets/vibrolux-640.jpg", "75% 50%", 1],
+  "Pedal": ["assets/pedallar-900.jpg", "22% 78%", 1.9],
+  "Preamp": ["assets/pedallar-900.jpg", "28% 40%", 2.2]
+};
+const MAIN_CATS = ["Elektro Gitar","Bas Gitar","Amfi","Pedal"];
 function renderCats() {
   const live = items.filter(i => i.status !== "satildi");
-  const used = CATS.filter(c => live.some(i => i.category === c));
+  const used = [...MAIN_CATS, ...CATS.filter(c => !MAIN_CATS.includes(c) && live.some(i => i.category === c))];
   $("cats").innerHTML = used.map(c => {
-    const l = live.filter(i => i.category === c), p = l.map(i => safe((i.photos||[])[0])).find(Boolean);
-    return `<button type="button" data-c="${esc(c)}">${p ? `<img src="${esc(p)}" alt="">` : ""}<b>${esc(c)}</b><span class="mono">${l.length} enstrüman</span></button>`;
+    const n = live.filter(i => i.category === c).length, im = CAT_IMG[c];
+    return `<button type="button" data-c="${esc(c)}">${im ? `<img src="${im[0]}" style="object-position:${im[1]};transform-origin:${im[1]};transform:scale(${im[2]})" alt="" loading="lazy">` : ""}<b>${esc(c)}</b><span class="mono">${n ? n + " enstrüman" : "Aradığını sor"}</span></button>`;
   }).join("");
-  $("kategoriler").hidden = !used.length;
 }
 function renderArchive() {
   const sold = items.filter(i => i.status === "satildi");
@@ -426,7 +430,7 @@ function renderArchive() {
 function parseSpecs(t) {
   return String(t||"").split("\n").map(l => l.trim()).filter(Boolean).map(l => { const k = l.indexOf(":"); return k > 0 ? [l.slice(0,k).trim(), l.slice(k+1).trim()] : ["Not", l]; });
 }
-function renderAll() { renderChips(); renderGrid(); renderFeat(); renderCats(); renderArchive(); }
+function renderAll() { renderChips(); renderGrid(); renderFeat(); renderCats(); renderArchive(); document.querySelector(".filters").hidden = !items.some(i => i.status !== "satildi"); }
 
 // detay
 const dlg = $("dlg"), track = $("track");
@@ -515,7 +519,7 @@ async function load() {
   items = (Array.isArray(data) ? data : []).filter(i => i && i.status !== "taslak")
     .sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
   done();
-  if (!items.some(i => i.status !== "satildi")) $("grid").innerHTML = '<div class="empty">Yeni enstrümanlar çok yakında.</div>';
+  if (!items.some(i => i.status !== "satildi")) $("grid").innerHTML = '<div class="empty">Yeni enstrümanlar çok yakında. Aradığın bir parça varsa <a href="' + esc(wa("Merhaba, sitenizden ulaşıyorum. Aradığım enstrüman: ")) + '" target="_blank" rel="noopener">WhatsApp\'tan sor</a>.</div>';
 }
 load();
 }
