@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vintagent panel</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=DM+Sans:wght@400;500;700&family=IBM+Plex+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ivory:#F0E7D5;--paper:#E5DAC6;--char:#211E1A;--tob:#593C28;--bur:#792F32;--brass:#B39A60;--mute:#6a5d4c;--line:#cdbd9f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ivory);color:var(--char);font:16px/1.5 "DM Sans",system-ui,sans-serif}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;margin:0;line-height:1.1}
+.mono{font-family:"IBM Plex Mono",monospace;font-size:13px}
+header{background:var(--char);color:var(--ivory);padding:14px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:24px;letter-spacing:.24em;margin-right:auto}
+header h1 small{font:500 11px "DM Sans";letter-spacing:.2em;color:var(--brass);margin-left:10px}
+main{max-width:1000px;margin:0 auto;padding:22px max(4vw,16px) 70px}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--char);border-radius:2px;font:500 15px "DM Sans";cursor:pointer;background:transparent;color:var(--char);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn.solid{background:var(--bur);border-color:var(--bur);color:var(--ivory)}
+.btn.red{border-color:var(--bur);color:var(--bur)}
+.btn:disabled{opacity:.5;cursor:wait}
+header .btn{color:var(--ivory);border-color:rgba(240,231,213,.45)}
+input,select,textarea{width:100%;min-height:44px;font:16px "DM Sans";padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:#f7f1e4;color:var(--char)}
+textarea{min-height:110px;resize:vertical}
+label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
+:focus-visible{outline:2px solid var(--brass);outline-offset:2px}
+.box{background:#f5eedf;border:1px solid var(--line);padding:clamp(16px,3vw,26px)}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
+.msg{padding:10px 14px;margin:0 0 14px;display:none;border:1px solid}
+.msg.on{display:block}.msg.err{background:#f3dcdc;color:#5e2427}.msg.ok{background:#e3ecd9;color:#2f4a22}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
+.top h2{font-size:34px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
+.tabs button{min-height:38px;padding:0 12px;border:1px solid var(--line);background:transparent;cursor:pointer;font:500 14px "DM Sans";border-radius:2px}
+.tabs button[aria-pressed=true]{background:var(--char);color:var(--ivory);border-color:var(--char)}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);background:#f7f1e4;padding:10px}
+.item img,.item .noimg{width:72px;height:72px;object-fit:cover;background:var(--paper)}
+.item h3{margin:0;font:600 20px "Cormorant Garamond",serif}
+.item .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:end;align-items:center}
+.item select{width:auto;min-height:40px;padding:6px 8px}
+.star{color:var(--brass)}
+@media(max-width:600px){.item{grid-template-columns:60px minmax(0,1fr)}.item img,.item .noimg{width:60px;height:60px}.item .acts{grid-column:1/-1;justify-content:start}}
+.thumbs{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.thumbs figure{margin:0;position:relative;width:100px}
+.thumbs img{width:100px;height:100px;object-fit:cover}
+.thumbs figcaption{display:flex;gap:4px;margin-top:4px}
+.thumbs button{flex:1;min-height:32px;border:1px solid var(--line);background:#f7f1e4;cursor:pointer;font-size:12px}
+.thumbs .cover{position:absolute;top:4px;left:4px;background:var(--char);color:var(--ivory);font:11px "IBM Plex Mono";padding:2px 6px}
+.hint{color:var(--mute);font-size:14px;margin:6px 0 0}
+.check{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:500}
+.check input{width:22px;height:22px;min-height:0;accent-color:var(--bur)}
+fieldset{border:1px solid var(--line);padding:4px 16px 16px;margin:18px 0 0}
+legend{font:600 20px "Cormorant Garamond",serif;padding:0 6px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<header><h1>VINTAGENT<small>PANEL</small></h1><a class="btn" href="index.html" target="_blank">Siteyi gör</a><button class="btn" id="logout" hidden>Çıkış</button></header>
+<main>
+  <div class="msg" id="msg" role="status"></div>
+
+  <section id="loginView" class="box" hidden style="max-width:520px;margin:30px auto">
+    <h2 style="font-size:32px">Giriş</h2>
+    <p class="hint">Panel, ilanları GitHub deposuna yazar. Giriş için bir kez GitHub erişim anahtarını yapıştır; bu cihaz hatırlar. Anahtarı nasıl oluşturacağın KURULUM.md'de yazıyor.</p>
+    <form id="loginForm">
+      <label for="token">GitHub erişim anahtarı</label><input id="token" type="password" autocomplete="off" spellcheck="false" required placeholder="github_pat_…">
+      <button class="btn solid" style="width:100%;margin-top:18px" id="loginBtn">Giriş yap</button>
+    </form>
+  </section>
+
+  <section id="listView" hidden>
+    <div class="top"><h2>Envanter <span class="mono" id="count" style="color:var(--mute)"></span></h2><button class="btn solid" id="newBtn">+ Yeni enstrüman</button></div>
+    <div class="tabs" id="tabs"></div>
+    <div class="list" id="list"></div>
+  </section>
+
+  <section id="formView" class="box" hidden>
+    <div class="top"><h2 id="formTitle">Yeni enstrüman</h2><button class="btn" id="cancel" type="button">Vazgeç</button></div>
+    <form id="form">
+      <fieldset><legend>Kimlik</legend>
+        <div class="row">
+          <div><label for="f_brand">Marka</label><input id="f_brand" required placeholder="Fender"></div>
+          <div><label for="f_model">Model</label><input id="f_model" required placeholder="Jazz Bass"></div>
+          <div><label for="f_year">Üretim yılı</label><input id="f_year" type="number" min="1900" max="2100" inputmode="numeric" placeholder="Bilinmiyorsa boş"></div>
+          <div><label for="f_country">Menşei</label><input id="f_country" list="countries" placeholder="ABD, Japonya…"></div>
+        </div>
+        <datalist id="countries"><option>ABD</option><option>Japonya</option><option>Meksika</option><option>Kore</option><option>Almanya</option><option>İngiltere</option><option>Endonezya</option><option>Çin</option><option>Türkiye</option></datalist>
+        <div class="row">
+          <div><label for="f_cat">Kategori</label><select id="f_cat"></select></div>
+          <div><label for="f_price">Fiyat (TL)</label><input id="f_price" type="number" min="0" step="1" inputmode="numeric" placeholder="Boşsa 'Fiyat için sorunuz'"></div>
+        </div>
+      </fieldset>
+      <fieldset><legend>Durum</legend>
+        <div class="row">
+          <div><label for="f_cond">Kondisyon</label><select id="f_cond"></select></div>
+          <div><label for="f_orig">Orijinallik</label><select id="f_orig"></select></div>
+          <div><label for="f_status">Yayın durumu</label><select id="f_status"><option value="taslak">Taslak (sitede görünmez)</option><option value="satista">Satışta</option><option value="rezerve">Rezerve</option><option value="satildi">Satıldı (arşive gider)</option></select></div>
+        </div>
+        <label class="check"><input id="f_feat" type="checkbox"> Ana sayfada "Öne çıkan enstrüman" olarak göster</label>
+      </fieldset>
+      <fieldset><legend>Pasaport ve hikâye</legend>
+        <label for="f_specs">Teknik bilgiler <span class="hint">(her satıra bir bilgi, "Alan: Değer")</span></label>
+        <textarea id="f_specs" class="mono" style="font-size:14px" placeholder="Seri no: 123456&#10;Gövde: Dişbudak&#10;Manyetikler: Orijinal&#10;Modifikasyon: Pot'lar değişmiş&#10;Ağırlık: 4,3 kg&#10;Kılıf: Orijinal"></textarea>
+        <label for="f_desc">Hikâyesi / açıklama</label>
+        <textarea id="f_desc" maxlength="5000" placeholder="Sesi, çalınabilirliği, geçmişi, kusurları…"></textarea>
+      </fieldset>
+      <fieldset><legend>Fotoğraflar</legend>
+        <input id="f_photos" type="file" accept="image/*" multiple>
+        <p class="hint">Önden, arkadan, kafa, seri no, elektronik, kusurlar, kılıf… İlk fotoğraf kapak olur. Yüklenirken otomatik küçültülür.</p>
+        <div class="thumbs" id="thumbs"></div>
+      </fieldset>
+      <button class="btn solid" style="width:100%;margin-top:22px" id="saveBtn">Kaydet</button>
+      <p class="hint" style="text-align:center">Kaydettikten sonra değişikliğin sitede görünmesi 1–2 dakika sürer.</p>
+    </form>
+  </section>
+</main>
+
+<script src="config.js"></script>
+<script>
+{
+const C = window.VINTAGENT || {};
+const CATS = ["Elektro Gitar","Bas Gitar","Akustik Gitar","Amfi","Pedal","Preamp","Diğer"];
+const CONDS = ["Mint","Excellent","Very Good","Good","Fair","Project"];
+const ORIG = ["Tamamen orijinal","Büyük ölçüde orijinal","Modifiyeli","Restore edilmiş","Bilinmiyor"];
+const STAT = {taslak:"Taslak",satista:"Satışta",rezerve:"Rezerve",satildi:"Satıldı"};
+const O = C.GITHUB_OWNER, R = C.GITHUB_REPO, B = C.GITHUB_BRANCH || "main";
+const DATA = "data/listings.json", TKEY = "vintagent_token";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tl = n => n == null || n === "" ? "Fiyat için sorunuz" : Number(n).toLocaleString("tr-TR") + " TL";
+const nm = i => i.title || [i.year, i.brand, i.model].filter(Boolean).join(" ");
+const show = v => ["loginView","listView","formView"].forEach(x => $(x).hidden = x !== v);
+const isImg = p => typeof p === "string" && /^images\/[A-Za-z0-9._\/-]+$/.test(p);
+const imgUrl = p => isImg(p) ? `https://raw.githubusercontent.com/${O}/${R}/${B}/${p}` : (String(p).startsWith("https://") ? p : "");
+function say(t, ok) { const m = $("msg"); m.textContent = t; m.className = "msg on " + (ok ? "ok" : "err"); clearTimeout(say.t); say.t = setTimeout(() => m.className = "msg", ok ? 5000 : 10000); }
+const store = { get: () => { try { return localStorage.getItem(TKEY) || ""; } catch { return ""; } },
+                set: v => { try { v ? localStorage.setItem(TKEY, v) : localStorage.removeItem(TKEY); } catch {} } };
+
+$("f_cat").innerHTML = CATS.map(c => `<option>${esc(c)}</option>`).join("");
+$("f_cond").innerHTML = '<option value="">Belirtilmedi</option>' + CONDS.map(c => `<option>${c}</option>`).join("");
+$("f_orig").innerHTML = ORIG.map(c => `<option>${c}</option>`).join("");
+
+if (!O || !R) { say("config.js içinde GITHUB_OWNER ve GITHUB_REPO doldurulmamış. KURULUM.md dosyasına bak."); throw new Error("config eksik"); }
+
+// ---- GitHub API ----
+let token = store.get();
+async function gh(path, opt = {}) {
+  const r = await fetch("https://api.github.com" + path, { ...opt, headers: {
+    Authorization: "Bearer " + token, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28",
+    ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
+  if (!r.ok) { const e = new Error((await r.json().catch(() => ({}))).message || ("HTTP " + r.status)); e.status = r.status; throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const repo = p => `/repos/${O}/${R}${p}`;
+function b64ToText(b64) { const bin = atob(b64.replace(/\n/g, "")); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); }
+function blobToB64(blob) { return new Promise((res, rej) => { const f = new FileReader(); f.onload = () => res(String(f.result).split(",")[1]); f.onerror = rej; f.readAsDataURL(blob); }); }
+async function readList(ref) {
+  try { const f = await gh(repo(`/contents/${DATA}?ref=${encodeURIComponent(ref)}`)); const j = JSON.parse(b64ToText(f.content)); return Array.isArray(j) ? j : []; }
+  catch (e) { if (e.status === 404) return []; throw e; }
+}
+// Tüm değişikliği (fotoğraflar + liste) TEK commit olarak yazar; çakışmada en güncel hâli okuyup tekrar dener
+async function commit({ mutate, add = [], del = [], message }) {
+  const blobs = [];
+  for (const f of add) blobs.push({ path: f.path, sha: (await gh(repo("/git/blobs"), { method: "POST", body: JSON.stringify({ content: f.b64, encoding: "base64" }) })).sha });
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const head = (await gh(repo(`/git/ref/heads/${B}`))).object.sha;
+    const base = (await gh(repo(`/git/commits/${head}`))).tree.sha;
+    const list = mutate(await readList(head));
+    const json = await gh(repo("/git/blobs"), { method: "POST", body: JSON.stringify({ content: JSON.stringify(list, null, 2) + "\n", encoding: "utf-8" }) });
+    const entries = [{ path: DATA, mode: "100644", type: "blob", sha: json.sha }, ...blobs.map(b => ({ path: b.path, mode: "100644", type: "blob", sha: b.sha }))];
+    let tree;
+    try { tree = await gh(repo("/git/trees"), { method: "POST", body: JSON.stringify({ base_tree: base, tree: [...entries, ...del.filter(isImg).map(p => ({ path: p, mode: "100644", type: "blob", sha: null }))] }) }); }
+    catch (e) { tree = await gh(repo("/git/trees"), { method: "POST", body: JSON.stringify({ base_tree: base, tree: entries }) }); } // silinecek dosya zaten yoksa
+    const c = await gh(repo("/git/commits"), { method: "POST", body: JSON.stringify({ message, tree: tree.sha, parents: [head] }) });
+    try { await gh(repo(`/git/refs/heads/${B}`), { method: "PATCH", body: JSON.stringify({ sha: c.sha }) }); return list; }
+    catch (e) { if (e.status !== 422 && e.status !== 409) throw e; }
+  }
+  throw new Error("Aynı anda başka bir değişiklik yapıldı. Sayfayı yenileyip tekrar dene.");
+}
+
+// ---- giriş ----
+$("loginForm").onsubmit = async e => {
+  e.preventDefault(); $("loginBtn").disabled = true;
+  token = $("token").value.trim();
+  try {
+    const r = await gh(repo(""));
+    if (!r.permissions || !r.permissions.push) throw new Error("Bu anahtarın depoya yazma izni yok. Anahtarda 'Contents: Read and write' iznini seç.");
+    store.set(token); $("token").value = ""; start();
+  } catch (err) { token = ""; say(err.status === 401 ? "Anahtar geçersiz ya da süresi dolmuş." : err.status === 404 ? `Depo bulunamadı (${O}/${R}) ya da anahtar bu depoya erişemiyor.` : err.message); }
+  $("loginBtn").disabled = false;
+};
+$("logout").onclick = () => { store.set(""); token = ""; $("logout").hidden = true; show("loginView"); };
+
+let items = [], editing = null, photos = [], tab = "hepsi";
+async function start() {
+  if (!token) return show("loginView");
+  $("logout").hidden = false; show("listView");
+  try { const head = (await gh(repo(`/git/ref/heads/${B}`))).object.sha; items = await readList(head); renderList(); }
+  catch (e) { if (e.status === 401) { store.set(""); token = ""; show("loginView"); return say("Anahtarın süresi dolmuş ya da geçersiz. Yeni anahtarla giriş yap."); } say("Envanter okunamadı: " + e.message); }
+}
+
+const sortList = l => [...l].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+function renderList() {
+  const counts = { hepsi: items.length }; Object.keys(STAT).forEach(k => counts[k] = items.filter(i => i.status === k).length);
+  $("tabs").innerHTML = [["hepsi","Hepsi"], ...Object.entries(STAT)].map(([k,v]) => `<button type="button" data-t="${k}" aria-pressed="${k===tab}">${v} (${counts[k]})</button>`).join("");
+  const list = sortList(tab === "hepsi" ? items : items.filter(i => i.status === tab));
+  $("count").textContent = `${items.length} kayıt`;
+  $("list").innerHTML = list.length ? list.map(i => {
+    const p = imgUrl((i.photos || [])[0] || "");
+    return `<div class="item" data-id="${esc(i.id)}">
+      ${p ? `<img src="${esc(p)}" alt="">` : '<div class="noimg"></div>'}
+      <div><h3>${i.featured ? '<span class="star" title="Öne çıkan">★</span> ' : ""}${esc(nm(i))}</h3><span class="mono" style="color:var(--mute)">${esc(i.category)} · ${esc(i.condition || "—")} · ${esc(tl(i.price))}</span></div>
+      <div class="acts">
+        <select data-act="status" aria-label="Durum">${Object.entries(STAT).map(([k,v]) => `<option value="${k}" ${k===i.status?"selected":""}>${v}</option>`).join("")}</select>
+        <button class="btn" data-act="edit">Düzenle</button>
+        <button class="btn red" data-act="del">Sil</button>
+      </div></div>`;
+  }).join("") : '<p class="hint">Burada kayıt yok.</p>';
+}
+$("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; renderList(); } });
+$("list").addEventListener("change", async e => {
+  const sel = e.target; if (sel.dataset.act !== "status") return;
+  const id = sel.closest(".item").dataset.id, st = sel.value; sel.disabled = true;
+  try {
+    items = await commit({ message: `Durum: ${st}`, mutate: l => l.map(i => i.id === id ? { ...i, status: st } : i) });
+    renderList(); say(st === "satildi" ? "Satıldı olarak işaretlendi, arşive taşınıyor. Sitede 1–2 dakika içinde görünür." : "Durum güncellendi. Sitede 1–2 dakika içinde görünür.", true);
+  } catch (err) { say("Durum değişmedi: " + err.message); renderList(); }
+});
+$("list").addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const id = b.closest(".item").dataset.id, it = items.find(i => i.id === id);
+  if (b.dataset.act === "edit") openForm(it);
+  if (b.dataset.act === "del") {
+    if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "Emin misin?"; setTimeout(() => { b.dataset.sure = ""; b.textContent = "Sil"; }, 4000); return; }
+    b.disabled = true;
+    try {
+      items = await commit({ message: `Sil: ${nm(it)}`, del: it.photos || [], mutate: l => l.filter(i => i.id !== id) });
+      renderList(); say("Kayıt silindi. (Satılanları silmek yerine 'Satıldı' yaparsan arşivde kalır.)", true);
+    } catch (err) { say("Silinemedi: " + err.message); b.disabled = false; }
+  }
+});
+
+// ---- form ----
+$("newBtn").onclick = () => openForm(null);
+$("cancel").onclick = () => show("listView");
+function openForm(it) {
+  editing = it;
+  $("formTitle").textContent = it ? "Düzenle" : "Yeni enstrüman";
+  $("f_brand").value = it?.brand || ""; $("f_model").value = it?.model || "";
+  $("f_year").value = it?.year ?? ""; $("f_country").value = it?.country || "";
+  $("f_cat").value = it?.category || CATS[0]; $("f_price").value = it?.price ?? "";
+  $("f_cond").value = it?.condition || ""; $("f_orig").value = it?.originality || "Bilinmiyor";
+  $("f_status").value = it?.status || "satista"; $("f_feat").checked = !!it?.featured;
+  $("f_specs").value = it?.specs || ""; $("f_desc").value = it?.description || "";
+  photos = (it?.photos || []).map(path => ({ path, url: imgUrl(path) })); $("f_photos").value = "";
+  drawThumbs(); show("formView"); window.scrollTo(0, 0);
+}
+function drawThumbs() {
+  $("thumbs").innerHTML = photos.map((p, i) => `<figure data-i="${i}">${i === 0 ? '<span class="cover">KAPAK</span>' : ""}<img src="${esc(p.url)}" alt="">
+    <figcaption>${i ? '<button type="button" data-a="cover">Kapak yap</button>' : ""}<button type="button" data-a="rm">Kaldır</button></figcaption></figure>`).join("");
+}
+$("thumbs").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const i = +b.closest("figure").dataset.i;
+  if (b.dataset.a === "rm") photos.splice(i, 1);
+  if (b.dataset.a === "cover") photos.unshift(photos.splice(i, 1)[0]);
+  drawThumbs();
+});
+$("f_photos").onchange = async e => {
+  for (const f of e.target.files) {
+    try { const blob = await shrink(f); photos.push({ file: blob, url: URL.createObjectURL(blob) }); }
+    catch { say(f.name + " okunamadı, başka bir fotoğraf dene."); }
+  }
+  e.target.value = ""; drawThumbs();
+};
+// fotoğrafı en fazla 1800px'e küçültüp JPEG yapar
+function shrink(file) {
+  return new Promise((res, rej) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, 1800 / Math.max(img.width, img.height));
+      const c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src);
+      c.toBlob(b => b ? res(b) : rej(), "image/jpeg", 0.84);
+    };
+    img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
+const uid = () => (crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2)).replace(/-/g, "").slice(0, 12);
+
+$("form").onsubmit = async e => {
+  e.preventDefault();
+  const btn = $("saveBtn"); btn.disabled = true; btn.textContent = "Kaydediliyor…";
+  try {
+    const id = editing?.id || uid(), add = [], paths = [];
+    for (const p of photos) {
+      if (!p.file) { paths.push(p.path); continue; }
+      const path = `images/${new Date().getFullYear()}/${id}-${uid().slice(0, 6)}.jpg`;
+      add.push({ path, b64: await blobToB64(p.file) }); paths.push(path);
+    }
+    const n = v => v === "" ? null : Number(v), t = id => $(id).value.trim() || null;
+    const row = { id, brand: t("f_brand"), model: t("f_model"), year: n($("f_year").value), country: t("f_country"), category: $("f_cat").value,
+      price: n($("f_price").value), condition: $("f_cond").value || null, originality: $("f_orig").value, status: $("f_status").value,
+      featured: $("f_feat").checked, specs: t("f_specs"), description: t("f_desc"), photos: paths,
+      created_at: editing?.created_at || new Date().toISOString() };
+    row.title = [row.year, row.brand, row.model].filter(Boolean).join(" ");
+    const removed = (editing?.photos || []).filter(p => !paths.includes(p));
+    items = await commit({
+      message: (editing ? "Düzenle: " : "Yeni: ") + row.title, add, del: removed,
+      mutate: l => {
+        let out = l.filter(i => i.id !== id);
+        if (row.featured) out = out.map(i => i.featured ? { ...i, featured: false } : i);
+        return [row, ...out];
+      }
+    });
+    say(row.status === "taslak" ? "Taslak kaydedildi (sitede görünmüyor)." : "Kaydedildi. Sitede 1–2 dakika içinde görünür.", true);
+    show("listView"); renderList();
+  } catch (err) { say("Kaydedilemedi: " + err.message); }
+  btn.disabled = false; btn.textContent = "Kaydet";
+};
+
+start();
+}
+</script>
+</body>
+</html>
