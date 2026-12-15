@@ -6,6 +6,7 @@ Panel: **https://vintagent.pages.dev/admin**
 ## Nasıl çalışıyor?
 
 - İlanlar `data/listings.json` dosyasında, fotoğraflar `images/` klasöründe durur. Hepsi bu GitHub deposunda.
+- **Alış fiyatı, masraf, satış fiyatı ve notlar** ayrı ve **gizli** bir depoda (`vintagent-ozel`, dosya `finance.json`) durur. Sitede ve bu açık depoda hiç görünmez, sadece şifreli panelden okunur.
 - Site **Cloudflare Pages** üzerinden yayınlanır. Depoya her değişiklik geldiğinde site 1–2 dakikada kendiliğinden güncellenir.
 - Erkan abi panele **sadece şifreyle** girer. Git, GitHub ya da kod bilmesine gerek yok.
 - GitHub erişim anahtarı ve panel şifresi Cloudflare'de **gizli değer (secret)** olarak durur. Tarayıcıya hiç gelmez, kodda ya da depoda yazmaz.
@@ -26,11 +27,16 @@ Panel: **https://vintagent.pages.dev/admin**
 
 ## Tek seferlik kurulum (Halil)
 
+### 0. Gizli kayıt deposunu aç
+
+1. https://github.com/new adresinde depo adı `vintagent-ozel`, görünürlük **Private** seç ve oluştur.
+2. İçine bir şey koymana gerek yok, panel ilk kayıtta `finance.json` dosyasını kendisi oluşturur.
+
 ### 1. GitHub erişim anahtarı oluştur
 
 1. https://github.com/settings/personal-access-tokens/new adresini aç.
 2. Token name: `vintagent-panel`. Expiration: en uzun seçenek.
-3. Repository access: **Only select repositories → vintagent**.
+3. Repository access: **Only select repositories → vintagent ve vintagent-ozel** (ikisi birden).
 4. Permissions → Repository permissions → **Contents: Read and write**. Başka izin verme.
 5. **Generate token**'a bas ve `github_pat_…` ile başlayan anahtarı kopyala. Hiçbir yere yapıştırma, sadece 2. adımda kullan.
 
@@ -58,10 +64,18 @@ Panel: **https://vintagent.pages.dev/admin**
    - **Teknik bilgiler**: her satıra bir bilgi, "Alan: Değer" biçiminde (ör. `Gövde: Dişbudak`). Sitede "Enstrüman pasaportu" tablosunda görünür.
    - **Taslak** seçilen ilan sitede görünmez.
    - **Öne çıkan** işaretlenen ilan ana sayfada büyük gösterilir. Aynı anda bir tane olur.
-4. Satılınca listedeki menüden **Satıldı** seç: ilan silinmez, **Arşiv** bölümüne taşınır.
+4. Satılınca listedeki menüden **Satıldı** seç: "Kaça sattın?" penceresi açılır, satış fiyatı ve tarihi kaydedilir. İlan silinmez, **Arşiv** bölümüne taşınır.
 5. **Sil** ilanı ve fotoğraflarını tamamen kaldırır. Yanlışlıkla basılmasın diye iki kez basmak gerekir.
 
 Her kayıttan sonra sitede görünmesi 1–2 dakika sürer.
+
+### Alış, satış ve kâr / zarar
+
+- Her ilanın formunda **"Alış ve satış · sadece sen görürsün"** bölümü var: alış fiyatı, alış tarihi, masraf (tamir, bakım, kargo), satış fiyatı, satış tarihi, not. Kâr ve marj yazarken anında hesaplanır.
+- Paneldeki **Kâr / zarar** sekmesi: bu ay, geçen ay, son 3 ay, bu yıl ya da tüm zamanlar için satılan adet, ciro, maliyet, net kâr ve ortalama marj; son 12 ayın kâr grafiği; satılan her enstrümanın tablosu; stoktaki malın alış değeri.
+- **Excel'e aktar (CSV)** butonu tüm kayıtları Excel'in açabileceği bir dosya olarak indirir (muhasebeci için).
+- İlan silinse bile kâr/zarar kaydı silinmez, raporda "ilan silindi" notuyla kalır.
+- Alış fiyatı girilmemiş satışlar kâra dahil edilmez; rapor bunları ayrıca uyarır.
 
 ---
 
@@ -70,7 +84,8 @@ Her kayıttan sonra sitede görünmesi 1–2 dakika sürer.
 - **Şifre:** Sadece Erkan abi bilsin. Değiştirmek için Cloudflare'de `ADMIN_PASSWORD`'ü güncelle ve yeniden yayınla. Şifre değişince açık olan bütün oturumlar kapanır.
 - **Telefon:** Giriş 30 gün hatırlandığı için kilidi açık telefonu eline alan biri ilan girebilir. Paneldeki **Çıkış** butonu oturumu kapatır.
 - **Yanlış şifre:** Her denemeden sonra sunucu bekletir. Uzun bir şifre tahminle bulunamaz.
-- **GitHub anahtarı:** Sadece bu depoya ve sadece dosya yazmaya yetkili. Süresi dolunca panel "GitHub anahtarı geçersiz" der: yeni anahtar oluşturup Cloudflare'deki `GITHUB_TOKEN`'ı güncelle ve yeniden yayınla.
+- **Alış fiyatları gizli:** `vintagent-ozel` deposu Private olmalı. Bu depoyu kimseyle paylaşma.
+- **GitHub anahtarı:** Sadece bu iki depoya ve sadece dosya yazmaya yetkili. Süresi dolunca panel "GitHub anahtarı geçersiz" der: yeni anahtar oluşturup Cloudflare'deki `GITHUB_TOKEN`'ı güncelle ve yeniden yayınla.
 - **GitHub hesabı:** Asıl kilit `halilvarlik` hesabı. İki adımlı doğrulama (2FA) açık olsun, depoya başka collaborator ekleme.
 - **Depo herkese açık:** Kodu ve `listings.json`'u herkes okuyabilir (taslaklar dahil). Ama sahibi dışında kimse yazamaz. Gizli bir bilgi yazma.
 - **Yedek:** Her değişiklik GitHub geçmişinde kayıtlı. Yanlışlıkla silinen bir ilan oradan geri alınabilir.

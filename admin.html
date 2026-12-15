@@ -14,25 +14,25 @@ h1,h2{font-family:"Libre Franklin",system-ui,sans-serif;font-weight:700;margin:0
 .mono{font-family:"Libre Franklin",sans-serif;font-size:13px}
 header{background:var(--char);color:var(--ink);padding:14px max(4vw,16px);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
 header h1{font-size:20px;font-weight:800;letter-spacing:.12em;margin-right:auto}
-header h1 small{font:500 11px "Libre Franklin";letter-spacing:.2em;color:var(--brass);margin-left:10px}
+header h1 small{font:500 11px "Libre Franklin",system-ui,sans-serif;letter-spacing:.2em;color:var(--brass);margin-left:10px}
 main{max-width:1000px;margin:0 auto;padding:22px max(4vw,16px) 70px}
-.btn{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:2px;font:500 15px "Libre Franklin";cursor:pointer;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+.btn{min-height:44px;padding:0 18px;border:1px solid var(--line);border-radius:2px;font:500 15px "Libre Franklin",system-ui,sans-serif;cursor:pointer;background:transparent;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 .btn.solid{background:var(--bur);border-color:var(--bur);color:#1E1915;font-weight:700}
 .btn.red{border-color:#8a4a40;color:#E69A8C}
 .btn:disabled{opacity:.5;cursor:wait}
 header .btn{color:var(--ink);border-color:rgba(255,255,255,.45)}
-input,select,textarea{width:100%;min-height:44px;font:16px "Libre Franklin";padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:#262019;color:var(--ink)}
+input,select,textarea{width:100%;min-height:44px;font:16px "Libre Franklin",system-ui,sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:2px;background:#262019;color:var(--ink)}
 textarea{min-height:110px;resize:vertical}
 label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
 :focus-visible{outline:2px solid var(--brass);outline-offset:2px}
 .box{background:#262019;border:1px solid var(--line);padding:clamp(16px,3vw,26px)}
 .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 14px}
 .msg{padding:10px 14px;margin:0 0 14px;display:none;border:1px solid}
-.msg.on{display:block}.msg.err{background:#f3dcdc;color:#6E4620}.msg.ok{background:#e3ecd9;color:#2f4a22}
+.msg.on{display:block}.msg.err{background:#3a1f1d;color:#f0c4bf;border-color:#6b3a33}.msg.ok{background:#1f3324;color:#cfe8cf;border-color:#35553d}
 .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px}
 .top h2{font-size:34px}
 .tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0}
-.tabs button{min-height:38px;padding:0 12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:500 14px "Libre Franklin";border-radius:2px}
+.tabs button{min-height:38px;padding:0 12px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:500 14px "Libre Franklin",system-ui,sans-serif;border-radius:2px}
 .tabs button[aria-pressed=true]{background:var(--bur);color:#1E1915;border-color:var(--bur)}
 .list{display:grid;gap:8px}
 .item{display:grid;grid-template-columns:72px minmax(0,1fr) auto;gap:14px;align-items:center;border:1px solid var(--line);background:#262019;padding:10px}
@@ -47,7 +47,7 @@ label{display:block;font-weight:500;font-size:14px;margin:14px 0 6px}
 .thumbs img{width:132px;height:132px;object-fit:cover}
 .thumbs figcaption{display:flex;gap:4px;margin-top:4px}
 .thumbs button{flex:1;min-height:32px;border:1px solid var(--line);background:#262019;color:var(--ink);cursor:pointer;font-size:12px}
-.thumbs .cover{position:absolute;top:4px;left:4px;background:var(--bur);color:#1E1915;font:11px "Libre Franklin";padding:2px 6px}
+.thumbs .cover{position:absolute;top:4px;left:4px;background:var(--bur);color:#1E1915;font:11px "Libre Franklin",system-ui,sans-serif;padding:2px 6px}
 .hint{color:var(--mute);font-size:14px;margin:6px 0 0}
 .check{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:500}
 .check input{width:22px;height:22px;min-height:0;accent-color:var(--bur)}
@@ -56,6 +56,39 @@ legend{font:600 20px "Libre Franklin",sans-serif;padding:0 6px}
 [hidden]{display:none!important}
 .drop{outline:2px dashed var(--brass);outline-offset:4px;background:rgba(217,174,106,.06)}
 .thumbs button,.tabs button,.item select{font-family:inherit}
+
+.views{display:flex;gap:6px;margin:0 0 18px;border-bottom:1px solid var(--line)}
+.views button{min-height:44px;padding:0 16px;border:0;border-bottom:3px solid transparent;background:transparent;color:var(--mute);font:600 16px "Libre Franklin",system-ui,sans-serif;cursor:pointer}
+.views button[aria-pressed=true]{color:var(--ink);border-bottom-color:var(--bur)}
+fieldset.priv{border-color:#5a4632;background:rgba(196,138,69,.05)}
+fieldset.priv legend{color:var(--brass)}
+.calc{margin-top:14px;padding:12px 14px;border:1px solid var(--line);display:flex;gap:6px 22px;flex-wrap:wrap}
+.calc b{font-variant-numeric:tabular-nums}
+.pos{color:#8fd19e}.neg{color:#f09a8c}
+.item .fin{display:block;margin-top:2px;font-size:13px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:16px 0}
+.kpi{border:1px solid var(--line);background:#262019;padding:14px 16px}
+.kpi span{display:block;color:var(--mute);font-size:13px}
+.kpi b{display:block;font-size:24px;font-variant-numeric:tabular-nums;margin-top:4px}
+.kpi b{white-space:nowrap;font-size:clamp(20px,2.2vw,26px)}
+.kpi.big b{font-size:clamp(22px,2.4vw,28px)}
+.rtools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-top:14px}
+.rtools select{width:auto}
+h3.rh{font:700 18px "Libre Franklin",system-ui,sans-serif;margin:26px 0 10px}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:72px minmax(0,1fr) 110px;gap:10px;align-items:center;font-size:14px}
+.bar .t{height:18px;background:#2a231e;position:relative}
+.bar .t i{position:absolute;top:0;bottom:0;left:0;background:var(--bur)}
+.bar .t i.neg{background:#b85a4c}
+.bar .v{text-align:right;font-variant-numeric:tabular-nums}
+.tbl{overflow-x:auto;border:1px solid var(--line)}
+.tbl table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}
+.tbl th,.tbl td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+.tbl th:nth-child(2),.tbl td:nth-child(2){text-align:left;white-space:normal;min-width:180px}
+.tbl th{color:var(--mute);font-weight:500;background:#221c18}
+.warn{color:#e8c48a;font-size:14px;margin-top:10px}
+dialog#saleDlg{border:1px solid var(--line);background:#262019;color:var(--ink);padding:22px;width:min(420px,92vw)}
+dialog#saleDlg::backdrop{background:rgba(0,0,0,.6)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #f_photos:focus-visible+*,label[for=f_photos]:focus-within{outline:2px solid var(--brass)}
 @media(max-width:520px){header{flex-wrap:nowrap;gap:8px}header h1{font-size:16px;letter-spacing:.08em}header h1 small{display:none}header .btn{padding:0 12px;font-size:14px}}
@@ -76,10 +109,30 @@ legend{font:600 20px "Libre Franklin",sans-serif;padding:0 6px}
     </form>
   </section>
 
+  <nav class="views" id="views" hidden><button type="button" data-v="listView" aria-pressed="true">Envanter</button><button type="button" data-v="reportView" aria-pressed="false">Kâr / zarar</button></nav>
+
   <section id="listView" hidden>
     <div class="top"><h2>Envanter <span class="mono" id="count" style="color:var(--mute)"></span></h2><button class="btn solid" id="newBtn">+ Yeni enstrüman</button></div>
     <div class="tabs" id="tabs"></div>
     <div class="list" id="list"></div>
+  </section>
+
+  <section id="reportView" hidden>
+    <div class="top"><h2>Kâr / zarar</h2><span class="hint">Bu sayfa ve alış fiyatları sadece panelde görünür, sitede hiçbir yerde yayınlanmaz.</span></div>
+    <div class="rtools">
+      <label style="margin:0;display:flex;gap:10px;align-items:center">Dönem
+        <select id="period"><option value="m0">Bu ay</option><option value="m1">Geçen ay</option><option value="m3">Son 3 ay</option><option value="y0" selected>Bu yıl</option><option value="all">Tüm zamanlar</option></select>
+      </label>
+      <button class="btn" type="button" id="csvBtn">Excel'e aktar (CSV)</button>
+    </div>
+    <div class="kpis" id="kpis"></div>
+    <div id="rwarn"></div>
+    <h3 class="rh">Aylara göre net kâr (son 12 ay)</h3>
+    <div class="bars" id="bars"></div>
+    <h3 class="rh">Satışlar</h3>
+    <div class="tbl"><table><thead><tr><th>Satış tarihi</th><th>Enstrüman</th><th>Alış</th><th>Masraf</th><th>Satış</th><th>Kâr</th><th>Marj</th></tr></thead><tbody id="rows"></tbody></table></div>
+    <h3 class="rh">Stok (satılmamış)</h3>
+    <div class="kpis" id="stock"></div>
   </section>
 
   <section id="formView" class="box" hidden>
@@ -106,6 +159,19 @@ legend{font:600 20px "Libre Franklin",sans-serif;padding:0 6px}
         </div>
         <label class="check"><input id="f_feat" type="checkbox"> Ana sayfada "Öne çıkan enstrüman" olarak göster</label>
       </fieldset>
+      <fieldset class="priv"><legend>Alış ve satış · sadece sen görürsün</legend>
+        <div class="row">
+          <div><label for="f_cost">Alış fiyatı (TL)</label><input id="f_cost" type="number" min="0" step="1" inputmode="numeric" placeholder="Kaça aldın?"></div>
+          <div><label for="f_cost_date">Alış tarihi</label><input id="f_cost_date" type="date"></div>
+          <div><label for="f_exp">Masraf (TL)</label><input id="f_exp" type="number" min="0" step="1" inputmode="numeric" placeholder="Tamir, bakım, kargo…"></div>
+        </div>
+        <div class="row">
+          <div><label for="f_sale">Satış fiyatı (TL)</label><input id="f_sale" type="number" min="0" step="1" inputmode="numeric" placeholder="Satılınca: kaça sattın?"></div>
+          <div><label for="f_sale_date">Satış tarihi</label><input id="f_sale_date" type="date"></div>
+        </div>
+        <label for="f_fnote">Not</label><input id="f_fnote" maxlength="1000" placeholder="Kimden alındı, pazarlık notu vb.">
+        <div class="calc" id="calc"></div>
+      </fieldset>
       <fieldset><legend>Pasaport ve hikâye</legend>
         <label for="f_specs">Teknik bilgiler <span class="hint">(her satıra bir bilgi, "Alan: Değer")</span></label>
         <textarea id="f_specs" class="mono" style="font-size:14px" placeholder="Seri no: 123456&#10;Gövde: Dişbudak&#10;Manyetikler: Orijinal&#10;Modifikasyon: Pot'lar değişmiş&#10;Ağırlık: 4,3 kg&#10;Kılıf: Orijinal"></textarea>
@@ -122,6 +188,15 @@ legend{font:600 20px "Libre Franklin",sans-serif;padding:0 6px}
       <p class="hint" style="text-align:center">Kaydettikten sonra değişikliğin sitede görünmesi 1–2 dakika sürer.</p>
     </form>
   </section>
+  <dialog id="saleDlg">
+    <form method="dialog" id="saleForm">
+      <h2 style="font-size:24px;margin-bottom:6px">Satıldı</h2>
+      <p class="hint" id="saleName" style="margin:0 0 6px"></p>
+      <label for="s_price">Kaça sattın? (TL)</label><input id="s_price" type="number" min="0" step="1" inputmode="numeric" required>
+      <label for="s_date">Satış tarihi</label><input id="s_date" type="date" required>
+      <div style="display:flex;gap:8px;margin-top:18px"><button class="btn solid" value="ok" style="flex:1">Kaydet</button><button class="btn" value="cancel" formnovalidate>Vazgeç</button></div>
+    </form>
+  </dialog>
 </main>
 
 <script src="config.js"></script>
@@ -137,7 +212,15 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tl = n => n == null || n === "" ? "Fiyat için sorunuz" : Number(n).toLocaleString("tr-TR") + " TL";
 const nm = i => i.title || [i.year, i.brand, i.model].filter(Boolean).join(" ");
-const show = v => ["loginView","listView","formView"].forEach(x => $(x).hidden = x !== v);
+const VIEWS = ["loginView","listView","formView","reportView"];
+const show = v => { VIEWS.forEach(x => $(x).hidden = x !== v); $("views").hidden = !(v === "listView" || v === "reportView");
+  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v))); };
+const tlx = n => n == null ? "—" : Math.round(n).toLocaleString("tr-TR") + " TL";
+const signed = n => n == null ? "—" : (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("tr-TR") + " TL";
+const cls = n => n == null ? "" : n >= 0 ? "pos" : "neg";
+const today = () => new Date().toLocaleDateString("sv-SE");
+const numOrNull = v => v === "" || v == null ? null : Number(v);
+const profitOf = f => f && f.sale_price != null && f.cost != null ? f.sale_price - f.cost - (f.expenses || 0) : null;
 const isImg = p => typeof p === "string" && /^images\/[A-Za-z0-9._\/-]+$/.test(p);
 const imgUrl = p => isImg(p) ? (O ? `https://raw.githubusercontent.com/${O}/${R}/${B}/${p}` : p) : "";
 function say(t, ok) { const m = $("msg"); m.textContent = t; m.className = "msg on " + (ok ? "ok" : "err"); clearTimeout(say.t); say.t = setTimeout(() => m.className = "msg", ok ? 5000 : 10000); }
@@ -152,6 +235,7 @@ async function api(path, body) {
     { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json", "X-Vintagent": "1" }, body: JSON.stringify(body) });
   const j = await r.json().catch(() => ({ ok: false, error: "Sunucuya ulaşılamadı." }));
   if (r.status === 401 && path !== "login") { show("loginView"); $("logout").hidden = true; }
+  if (j.ok && j.finance) finance = j.finance;
   if (!j.ok) { const e = new Error(j.error || "Bir hata oldu."); e.status = r.status; throw e; }
   return j;
 }
@@ -164,13 +248,21 @@ $("loginForm").onsubmit = async e => {
   $("loginBtn").disabled = false;
 };
 $("logout").onclick = async () => { await api("logout", {}).catch(() => {}); $("logout").hidden = true; show("loginView"); };
+$("views").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; if (b.dataset.v === "reportView") renderReport(); show(b.dataset.v); });
 
-let items = [], editing = null, photos = [], tab = "hepsi";
+let items = [], finance = {}, editing = null, photos = [], tab = "hepsi";
 async function start() {
-  try { items = (await api("list")).items; $("logout").hidden = false; show("listView"); renderList(); }
+  try { const r = await api("list"); items = r.items; finance = r.finance || {}; $("logout").hidden = false; show("listView"); renderList(); }
   catch (err) { if (err.status !== 401) say(err.message); show("loginView"); }
 }
 
+function finLine(i) {
+  const f = finance[i.id]; if (!f) return "";
+  const p = profitOf(f);
+  if (i.status === "satildi" && f.sale_price != null) return `<span class="fin">Alış ${esc(tlx(f.cost))} · Satış ${esc(tlx(f.sale_price))} · <b class="${cls(p)}">${p == null ? "Kâr hesaplanamadı (alış yok)" : "Kâr " + esc(signed(p))}</b></span>`;
+  if (f.cost != null) return `<span class="fin" style="color:var(--mute)">Alış ${esc(tlx(f.cost + (f.expenses || 0)))}${i.price != null ? ` · beklenen kâr <b class="${cls(i.price - f.cost - (f.expenses || 0))}">${esc(signed(i.price - f.cost - (f.expenses || 0)))}</b>` : ""}</span>`;
+  return "";
+}
 const sortList = l => [...l].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
 function renderList() {
   const counts = { hepsi: items.length }; Object.keys(STAT).forEach(k => counts[k] = items.filter(i => i.status === k).length);
@@ -181,7 +273,7 @@ function renderList() {
     const p = imgUrl((i.photos || [])[0] || "");
     return `<div class="item" data-id="${esc(i.id)}">
       ${p ? `<img src="${esc(p)}" alt="">` : '<div class="noimg"></div>'}
-      <div><h3>${i.featured ? '<span class="star" title="Öne çıkan">★</span> ' : ""}${esc(nm(i))}</h3><span class="mono" style="color:var(--mute)">${esc(i.category)} · ${esc(i.condition || "—")} · ${esc(tl(i.price))}</span></div>
+      <div><h3>${i.featured ? '<span class="star" title="Öne çıkan">★</span> ' : ""}${esc(nm(i))}</h3><span class="mono" style="color:var(--mute)">${esc(i.category)} · ${esc(i.condition || "—")} · ${esc(tl(i.price))}</span>${finLine(i)}</div>
       <div class="acts">
         <select data-act="status" aria-label="Durum">${Object.entries(STAT).map(([k,v]) => `<option value="${k}" ${k===i.status?"selected":""}>${v}</option>`).join("")}</select>
         <button class="btn" data-act="edit">Düzenle</button>
@@ -192,9 +284,15 @@ function renderList() {
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { tab = b.dataset.t; renderList(); } });
 $("list").addEventListener("change", async e => {
   const sel = e.target; if (sel.dataset.act !== "status") return;
-  const id = sel.closest(".item").dataset.id, st = sel.value; sel.disabled = true;
+  const id = sel.closest(".item").dataset.id, st = sel.value;
+  let fin;
+  if (st === "satildi") {
+    fin = await askSale(items.find(i => i.id === id));
+    if (!fin) { renderList(); return; }
+  }
+  sel.disabled = true;
   try {
-    items = (await api("save", { op: "status", id, status: st })).items; renderList();
+    items = (await api("save", { op: "status", id, status: st, ...(fin ? { finance: fin } : {}) })).items; renderList();
     say(st === "satildi" ? "Satıldı olarak işaretlendi, arşive taşınıyor. Sitede 1–2 dakika içinde görünür." : "Durum güncellendi. Sitede 1–2 dakika içinde görünür.", true);
   } catch (err) { say("Durum değişmedi: " + err.message); renderList(); }
 });
@@ -210,6 +308,18 @@ $("list").addEventListener("click", async e => {
   }
 });
 
+// "Satıldı" seçilince satış fiyatını ve tarihini sorar
+function askSale(it) {
+  return new Promise(res => {
+    const d = $("saleDlg"), f = finance[it.id] || {};
+    $("saleName").textContent = nm(it);
+    $("s_price").value = f.sale_price ?? it.price ?? ""; $("s_date").value = f.sale_date || today();
+    d.returnValue = "";
+    d.onclose = () => res(d.returnValue === "ok" && $("s_price").value !== "" ? { sale_price: Number($("s_price").value), sale_date: $("s_date").value || today() } : null);
+    d.showModal(); $("s_price").focus(); $("s_price").select();
+  });
+}
+
 // ---- form ----
 $("newBtn").onclick = () => openForm(null);
 $("cancel").onclick = () => show("listView");
@@ -222,9 +332,25 @@ function openForm(it) {
   $("f_cond").value = it?.condition || ""; $("f_orig").value = it?.originality || "Bilinmiyor";
   $("f_status").value = it?.status || "satista"; $("f_feat").checked = !!it?.featured;
   $("f_specs").value = it?.specs || ""; $("f_desc").value = it?.description || "";
+  const f = (it && finance[it.id]) || {};
+  $("f_cost").value = f.cost ?? ""; $("f_cost_date").value = f.cost_date || (it ? "" : today()); $("f_exp").value = f.expenses ?? "";
+  $("f_sale").value = f.sale_price ?? ""; $("f_sale_date").value = f.sale_date || ""; $("f_fnote").value = f.note || "";
+  calc();
   photos = (it?.photos || []).map(path => ({ path, url: imgUrl(path) })); $("f_photos").value = "";
   drawThumbs(); show("formView"); window.scrollTo(0, 0);
 }
+function calc() {
+  const cost = numOrNull($("f_cost").value), exp = numOrNull($("f_exp").value) || 0, sale = numOrNull($("f_sale").value), list = numOrNull($("f_price").value);
+  const parts = [];
+  if (cost != null) parts.push(`Toplam maliyet <b>${esc(tlx(cost + exp))}</b>`);
+  if (cost != null && sale != null) { const p = sale - cost - exp; parts.push(`Kâr <b class="${cls(p)}">${esc(signed(p))}</b>`, `Marj <b class="${cls(p)}">${sale ? Math.round(p / sale * 100) : 0}%</b>`); }
+  else if (cost != null && list != null) { const p = list - cost - exp; parts.push(`İlan fiyatından satılırsa kâr <b class="${cls(p)}">${esc(signed(p))}</b>`); }
+  $("calc").innerHTML = parts.length ? parts.map(x => `<span>${x}</span>`).join("") : '<span class="hint" style="margin:0">Alış fiyatını yazınca kâr burada hesaplanır.</span>';
+}
+["f_cost","f_exp","f_sale","f_price"].forEach(id => $(id).addEventListener("input", calc));
+$("f_status").addEventListener("change", () => {
+  if ($("f_status").value === "satildi") { if ($("f_sale").value === "") $("f_sale").value = $("f_price").value; if (!$("f_sale_date").value) $("f_sale_date").value = today(); calc(); }
+});
 function drawThumbs() {
   $("thumbs").innerHTML = photos.map((p, i) => `<figure data-i="${i}">${i === 0 ? '<span class="cover">KAPAK</span>' : ""}<img src="${esc(p.url)}" alt="">
     <figcaption>${i ? '<button type="button" data-a="cover">Kapak yap</button>' : ""}<button type="button" data-a="rm">Kaldır</button></figcaption></figure>`).join("");
@@ -276,12 +402,74 @@ $("form").onsubmit = async e => {
     const item = { brand: $("f_brand").value, model: $("f_model").value, year: $("f_year").value, country: $("f_country").value,
       category: $("f_cat").value, price: $("f_price").value, condition: $("f_cond").value, originality: $("f_orig").value,
       status: $("f_status").value, featured: $("f_feat").checked, specs: $("f_specs").value, description: $("f_desc").value };
-    const r = await api("save", { op: "upsert", id: editing?.id, item, add, photos: order });
+    const fin = { cost: $("f_cost").value, cost_date: $("f_cost_date").value, expenses: $("f_exp").value,
+      sale_price: $("f_sale").value, sale_date: $("f_sale_date").value, note: $("f_fnote").value };
+    const r = await api("save", { op: "upsert", id: editing?.id, item, add, photos: order, finance: fin });
     items = r.items;
     say(item.status === "taslak" ? "Taslak kaydedildi (sitede görünmüyor)." : "Kaydedildi. Sitede 1–2 dakika içinde görünür.", true);
     show("listView"); renderList();
   } catch (err) { say("Kaydedilemedi: " + err.message); }
   btn.disabled = false; btn.textContent = "Kaydet";
+};
+
+// ---- kâr / zarar ----
+function ledger() {
+  return Object.entries(finance).map(([id, f]) => {
+    const it = items.find(i => i.id === id);
+    return { id, ...f, title: it ? nm(it) : (f.title || "(adsız)"), category: it?.category || f.category || "", status: it ? it.status : "silindi", list_price: it?.price ?? f.list_price ?? null, profit: profitOf(f) };
+  });
+}
+const ym = d => d.slice(0, 7);
+function inPeriod(date, p) {
+  if (!date) return false;
+  const t = new Date(), y = t.getFullYear(), m = t.getMonth();
+  const key = (yy, mm) => { const d = new Date(yy, mm, 1); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0"); };
+  if (p === "all") return true;
+  if (p === "m0") return ym(date) === key(y, m);
+  if (p === "m1") return ym(date) === key(y, m - 1);
+  if (p === "m3") return ym(date) >= key(y, m - 2);
+  if (p === "y0") return date.slice(0, 4) === String(y);
+  return true;
+}
+const PLAB = { m0: "bu ay", m1: "geçen ay", m3: "son 3 ay", y0: "bu yıl", all: "tüm zamanlar" };
+function renderReport() {
+  const p = $("period").value, L = ledger();
+  const sold = L.filter(r => r.sale_price != null && inPeriod(r.sale_date, p)).sort((a, b) => String(b.sale_date).localeCompare(String(a.sale_date)));
+  const known = sold.filter(r => r.profit != null);
+  const sum = (arr, f) => arr.reduce((s, r) => s + (f(r) || 0), 0);
+  const ciro = sum(sold, r => r.sale_price), kciro = sum(known, r => r.sale_price);
+  const maliyet = sum(known, r => r.cost + (r.expenses || 0)), kar = sum(known, r => r.profit);
+  $("kpis").innerHTML = [
+    ["Satılan", sold.length + " adet", ""], ["Ciro", tlx(ciro), ""], ["Maliyet", tlx(maliyet), ""],
+    ["Net kâr", signed(kar), cls(kar), "big"], ["Ortalama marj", kciro ? Math.round(kar / kciro * 100) + "%" : "—", cls(kar)]
+  ].map(([k, v, c, big]) => `<div class="kpi ${big || ""}"><span>${k} · ${PLAB[p]}</span><b class="${c}">${esc(v)}</b></div>`).join("");
+  const noCost = sold.length - known.length;
+  const soldNoPrice = items.filter(i => i.status === "satildi" && (!finance[i.id] || finance[i.id].sale_price == null)).length;
+  $("rwarn").innerHTML = [noCost ? `${noCost} satışın alış fiyatı girilmemiş, kâra dahil edilmedi.` : "", soldNoPrice ? `${soldNoPrice} ilan "Satıldı" ama satış fiyatı yazılmamış (Düzenle'den eklenebilir).` : ""].filter(Boolean).map(t => `<p class="warn">${esc(t)}</p>`).join("");
+  $("rows").innerHTML = sold.length ? sold.map(r => `<tr><td>${esc(r.sale_date || "—")}</td><td>${esc(r.title)}${r.status === "silindi" ? ' <span class="hint">(ilan silindi)</span>' : ""}</td><td>${esc(tlx(r.cost))}</td><td>${esc(tlx(r.expenses))}</td><td>${esc(tlx(r.sale_price))}</td><td class="${cls(r.profit)}">${esc(signed(r.profit))}</td><td class="${cls(r.profit)}">${r.profit != null && r.sale_price ? Math.round(r.profit / r.sale_price * 100) + "%" : "—"}</td></tr>`).join("")
+    : `<tr><td colspan="7" style="text-align:center;color:var(--mute)">${esc(PLAB[p])} için satış kaydı yok.</td></tr>`;
+  // son 12 ay
+  const t = new Date(), months = [];
+  for (let k = 11; k >= 0; k--) { const d = new Date(t.getFullYear(), t.getMonth() - k, 1); months.push(d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")); }
+  const per = months.map(mk => sum(L.filter(r => r.profit != null && r.sale_date && ym(r.sale_date) === mk), r => r.profit));
+  const max = Math.max(1, ...per.map(Math.abs));
+  const AY = ["Oca","Şub","Mar","Nis","May","Haz","Tem","Ağu","Eyl","Eki","Kas","Ara"];
+  $("bars").innerHTML = months.map((mk, k) => `<div class="bar"><span>${AY[+mk.slice(5) - 1]} ${mk.slice(2, 4)}</span><div class="t"><i class="${per[k] < 0 ? "neg" : ""}" style="width:${Math.abs(per[k]) / max * 100}%"></i></div><span class="v ${cls(per[k] || null)}">${per[k] ? esc(signed(per[k])) : "—"}</span></div>`).join("");
+  // stok
+  const stock = items.filter(i => i.status !== "satildi").map(i => ({ i, f: finance[i.id] || {} }));
+  const withCost = stock.filter(s => s.f.cost != null);
+  const stokDeger = sum(withCost, s => s.f.cost + (s.f.expenses || 0));
+  const beklenen = sum(withCost.filter(s => s.i.price != null), s => s.i.price - s.f.cost - (s.f.expenses || 0));
+  $("stock").innerHTML = [["Stoktaki enstrüman", stock.length + " adet", ""], ["Stoğun alış değeri", tlx(stokDeger), ""], ["İlan fiyatlarından satılırsa kâr", signed(beklenen), cls(beklenen)],
+    ["Alış fiyatı girilmemiş", (stock.length - withCost.length) + " adet", ""]].map(([k, v, c]) => `<div class="kpi"><span>${k}</span><b class="${c}">${esc(v)}</b></div>`).join("");
+}
+$("period").addEventListener("change", renderReport);
+$("csvBtn").onclick = () => {
+  const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
+  const head = ["Satış tarihi","Enstrüman","Kategori","Durum","Alış tarihi","Alış (TL)","Masraf (TL)","Satış (TL)","Kâr (TL)","Not"];
+  const lines = ledger().sort((a, b) => String(b.sale_date || "").localeCompare(String(a.sale_date || ""))).map(r => [r.sale_date, r.title, r.category, r.status === "silindi" ? "İlan silindi" : (STAT[r.status] || r.status), r.cost_date, r.cost, r.expenses, r.sale_price, r.profit, r.note].map(q).join(";"));
+  const blob = new Blob(["\ufeff" + [head.map(q).join(";"), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `vintagent-kar-zarar-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
 
 start();
