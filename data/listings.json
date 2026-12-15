@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "id": "f789f04824e7",
+    "brand": "TEST",
+    "model": "Deneme ilanı (silinecek)",
+    "year": null,
+    "country": null,
+    "category": "Diğer",
+    "condition": null,
+    "originality": "Bilinmiyor",
+    "price": 2000,
+    "status": "taslak",
+    "featured": false,
+    "specs": null,
+    "description": null,
+    "title": "TEST Deneme ilanı (silinecek)",
+    "photos": [],
+    "created_at": "2026-12-15T21:34:55.887Z"
+  }
+]
