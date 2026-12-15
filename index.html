@@ -45,7 +45,7 @@ header.top{background:var(--char);color:var(--ivory);position:sticky;top:0;z-ind
 .wm span{display:block;font:500 10.5px "DM Sans",sans-serif;letter-spacing:.28em;color:var(--brass);margin-top:6px}
 .brandrow .wa-mini{justify-self:end;font:500 14px "DM Sans";color:var(--ivory);text-decoration:none;border:1px solid rgba(240,231,213,.35);padding:8px 14px;border-radius:2px}
 .brandrow .wa-mini:hover{border-color:var(--brass);color:var(--brass)}
-nav.menu{display:flex;justify-content:center;gap:clamp(14px,2.6vw,34px);border-top:1px solid rgba(179,154,96,.3);padding:10px 16px;overflow-x:auto}
+nav.menu{display:flex;justify-content:center;gap:clamp(14px,2.6vw,34px);border-top:1px solid rgba(179,154,96,.3);padding:10px 16px;overflow-x:auto;scrollbar-width:none}nav.menu::-webkit-scrollbar{display:none}
 nav.menu a{flex:none;text-decoration:none;font-size:14px;color:#d9cdb5;padding:4px 0;border-bottom:1px solid transparent}
 nav.menu a:hover{color:var(--ivory);border-color:var(--brass)}
 @media(max-width:600px){.brandrow{grid-template-columns:minmax(0,1fr) auto;gap:10px}.wm{grid-column:1;text-align:left}.wm b{font-size:22px;letter-spacing:.24em}.wm span{font-size:9px}.brandrow .wa-mini{padding:7px 10px;font-size:13px}nav.menu{justify-content:start}}
