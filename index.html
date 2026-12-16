@@ -300,6 +300,7 @@ dialog::backdrop{background:rgba(16,12,10,.82)}
 .pane{padding:clamp(18px,3vw,34px);overflow:auto;max-height:94vh}
 .pane .k{color:var(--mute)}
 .pane h3{font-size:clamp(24px,2.6vw,32px);margin:6px 0 2px;padding-right:40px}
+.fxs{display:block;font:500 12px "Libre Franklin",sans-serif;color:var(--mute);margin-top:2px;letter-spacing:0}
 .pane .price{font:700 26px "Libre Franklin",sans-serif;margin:14px 0 4px;font-variant-numeric:tabular-nums}
 .pane .avail{color:var(--bur)}
 .acts{display:grid;gap:8px;margin:18px 0}
@@ -330,6 +331,15 @@ const CONDS = ["Mint","Excellent","Very Good","Good","Fair","Project"];
 const STAT = {satista:"Satışta",rezerve:"Rezerve",satildi:"Satıldı"};
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tl = n => n == null || n === "" ? "Fiyat için sorunuz" : Number(n).toLocaleString("tr-TR") + " TL";
+// Dolar/euro fiyatlı ilanlar güncel kurla TL gösterilir (kur: /api/kur, TCMB)
+let KUR = null;
+const SYM = { USD: "$", EUR: "€" };
+const isFx = i => i.price != null && i.price !== "" && i.currency && i.currency !== "TRY";
+const fxTxt = i => SYM[i.currency] + Number(i.price).toLocaleString("tr-TR");
+const tlOf = i => i.price == null || i.price === "" ? null : !isFx(i) ? Number(i.price) : KUR && KUR[i.currency] ? Math.round(Number(i.price) * KUR[i.currency] / 10) * 10 : null;
+const priceMain = i => !isFx(i) ? tl(i.price) : tlOf(i) != null ? tl(tlOf(i)) : fxTxt(i);
+const priceSub = i => isFx(i) && tlOf(i) != null ? `${fxTxt(i)} · güncel kurla` : "";
+const priceWa = i => !isFx(i) ? tl(i.price) : fxTxt(i) + (tlOf(i) != null ? " ≈ " + tl(tlOf(i)) : "");
 const safe = u => typeof u === "string" && (u.startsWith("https://") || /^images\/[A-Za-z0-9._\/-]+$/.test(u)) ? u : "";
 const wa = t => "https://wa.me/" + String(C.WHATSAPP || "").replace(/\D/g,"") + (t ? "?text=" + encodeURIComponent(t) : "");
 const nm = i => i.title || [i.year, i.brand, i.model].filter(Boolean).join(" ");
@@ -392,8 +402,8 @@ function renderGrid() {
   let list = items.filter(i => i.status !== "satildi" && (cat === "Tümü" || i.category === cat) && (!cd || i.condition === cd) &&
     (!s || [nm(i), i.brand, i.model, i.year, i.country].join(" ").toLocaleLowerCase("tr").includes(s)));
   const num = (v, d) => v == null || v === "" ? d : Number(v);
-  if (so === "pa") list.sort((a,b) => num(a.price,1e12) - num(b.price,1e12));
-  if (so === "pd") list.sort((a,b) => num(b.price,-1) - num(a.price,-1));
+  if (so === "pa") list.sort((a,b) => num(tlOf(a),1e12) - num(tlOf(b),1e12));
+  if (so === "pd") list.sort((a,b) => num(tlOf(b),-1) - num(tlOf(a),-1));
   if (so === "yo") list.sort((a,b) => num(a.year,9999) - num(b.year,9999));
   if (so === "yn") list.sort((a,b) => num(b.year,0) - num(a.year,0));
   $("grid").innerHTML = list.length ? list.map(i => `
@@ -402,7 +412,7 @@ function renderGrid() {
       <div class="meta mono"><span>${esc(i.year || "Yıl ?")}</span><span>${esc(i.country || "")}</span></div>
       <h3>${esc(i.brand || "")} ${esc(i.model || i.title || "")}</h3>
       <div class="sub">${esc(i.condition || "Kondisyon belirtilmedi")} · ${esc(i.originality || "Orijinallik bilinmiyor")}</div>
-      <div class="pr"><b>${esc(tl(i.price))}</b><span class="mono" style="color:${i.status==="rezerve"?"var(--bur)":"var(--mute)"}">${esc(STAT[i.status]||"")}</span></div>
+      <div class="pr"><b>${esc(priceMain(i))}${priceSub(i) ? `<small class="fxs">${esc(priceSub(i))}</small>` : ""}</b><span class="mono" style="color:${i.status==="rezerve"?"var(--bur)":"var(--mute)"}">${esc(STAT[i.status]||"")}</span></div>
     </article>`).join("") : '<div class="empty">Bu seçime uyan enstrüman yok. Aradığını bize sorabilirsin.</div>';
 }
 function renderFeat() {
@@ -418,7 +428,7 @@ function renderFeat() {
       <div class="mono" style="color:var(--mute)">${esc(f.country||"")} · ${esc(f.condition||"")} · ${esc(f.originality||"")}</div>
       <div class="story">${esc(f.description||"")}</div>
       ${specs.length ? `<dl class="passport" style="display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0 0 20px">${specs.map(([k,v]) => `<dt class="mono" style="color:var(--mute)">${esc(k)}</dt><dd class="mono" style="margin:0">${esc(v)}</dd>`).join("")}</dl>` : ""}
-      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span style="font:700 26px "Libre Franklin",sans-serif">${esc(tl(f.price))}</span><button class="btn solid" data-open="${esc(f.id)}">Enstrümanı incele</button></div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center"><span style="font:700 26px "Libre Franklin",sans-serif">${esc(priceMain(f))}${priceSub(f) ? `<small class="fxs">${esc(priceSub(f))}</small>` : ""}</span><button class="btn solid" data-open="${esc(f.id)}">Enstrümanı incele</button></div>
     </div>`;
 }
 const CAT_IMG = {
@@ -464,11 +474,11 @@ function open(id, push = true) {
   $("pane").innerHTML = `
     <div class="k mono">${esc(i.category||"")} · No. ${esc(String(i.id).slice(0,8).toUpperCase())}</div>
     <h3>${esc(n)}</h3>
-    <div class="price">${sold ? "Satıldı" : esc(tl(i.price))}</div>
+    <div class="price">${sold ? "Satıldı" : esc(priceMain(i))}${!sold && priceSub(i) ? `<small class="fxs">${esc(priceSub(i))}${KUR ? ` (1 ${SYM[i.currency]} = ${KUR[i.currency].toLocaleString("tr-TR")} TL)` : ""}</small>` : ""}</div>
     <div class="avail mono">${esc(STAT[i.status]||"")}</div>
     ${sold ? `<div class="acts"><a class="btn wa" target="_blank" rel="noopener" href="${ask(`Merhaba, arşivinizdeki "${n}" gibi bir enstrüman arıyorum. Benzeri gelirse haber verir misiniz?`)}">Benzerini sor</a></div>` : `
     <div class="acts">
-      <a class="btn wa" target="_blank" rel="noopener" href="${ask(`Merhaba, sitenizdeki "${n}" (${tl(i.price)}) hakkında bilgi almak istiyorum.`)}">WhatsApp'tan sor</a>
+      <a class="btn wa" target="_blank" rel="noopener" href="${ask(`Merhaba, sitenizdeki "${n}" (${priceWa(i)}) hakkında bilgi almak istiyorum.`)}">WhatsApp'tan sor</a>
       <div class="row2">
         <a class="btn" target="_blank" rel="noopener" href="${ask(`Merhaba, "${n}" için rezervasyon yapmak istiyorum. Nasıl ilerleyebiliriz?`)}">Rezervasyon sor</a>
         <a class="btn" target="_blank" rel="noopener" href="${ask(`Merhaba, "${n}" için takas teklifim var. Elimdeki enstrüman: `)}">Takas teklif et</a>
@@ -521,6 +531,8 @@ $("sellForm").addEventListener("submit", e => {
 });
 
 async function load() {
+  // kur arka planda gelir, gelince fiyatlar TL'ye çevrilip yeniden çizilir
+  fetch("/api/kur").then(r => r.json()).then(j => { if (j.ok) { KUR = j; if (items.length) renderAll(); } }).catch(() => {});
   const done = () => { renderAll(); const h = location.hash; if (h.startsWith("#u-")) open(h.slice(3), false); };
   let data;
   try {

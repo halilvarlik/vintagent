@@ -79,6 +79,12 @@ Her kayıttan sonra sitede görünmesi 1–2 dakika sürer.
 
 ---
 
+### Dolar / euro fiyat
+
+İlan fiyatının yanındaki menüden **$ Dolar** ya da **€ Euro** seçilebilir. Sitede fiyat güncel kurla TL olarak gösterilir, altında dolar fiyatı da yazar. Kur TCMB'nin günlük döviz satış kurudur (hafta içi her gün 15:30'da güncellenir); TCMB'ye ulaşılamazsa ücretsiz yedek kaynaklar kullanılır. TL karşılığı 10 TL'ye yuvarlanır.
+
+Alış, masraf, satış ve kâr-zarar her zaman TL tutulur. Dolarlı bir ilan "Satıldı" yapılınca satış fiyatı o günün kuruyla hazır gelir; eline geçen TL'yi yazarsın. O günkü kur da kayda geçer ve Excel çıktısında görünür.
+
 ### Excel'den aktarma
 
 Panelde **Excel'den aktar** sekmesine gir, Excel dosyasını (.xlsx ya da CSV) seç veya sürükleyip bırak.
