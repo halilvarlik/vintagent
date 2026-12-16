@@ -79,6 +79,19 @@ Her kayıttan sonra sitede görünmesi 1–2 dakika sürer.
 
 ---
 
+### Excel'den aktarma
+
+Panelde **Excel'den aktar** sekmesine gir, Excel dosyasını (.xlsx ya da CSV) seç veya sürükleyip bırak.
+
+1. Panel sütunları kendisi tanır (Ürün, Marka, Model, Alış, Satış, Tarih, Masraf, Not…). Yanlış tanıdığı sütunu menüden düzelt. Seçimin bu bilgisayarda hatırlanır.
+2. Önizlemede her satırın ne olacağı yazar: yeni taslak ilan, yeni satış kaydı, güncellenecek ya da atlanacak (sebebiyle).
+3. **Aktar**'a bas.
+
+- Satılmamış satırlar **taslak** ilan olur. Fotoğraf ve fiyat ekleyip "Satışta" yapınca sitede görünür.
+- Satılmış satırlar sadece Kâr / zarar sayfasına girer. İstersen kutucuğu işaretleyip sitedeki Arşiv'e de ekleyebilirsin.
+- Aynı dosyayı tekrar yüklemek güvenli: önceden aktarılan satırlar ikinci kez eklenmez. Excel'e sonradan yazılan satış fiyatı ve tarihi güncellenir, ilan da "Satıldı" olur.
+- Dosya bilgisayarda okunur, Excel'in kendisi hiçbir yere yüklenmez. Eski .xls dosyasını önce Excel'de "Farklı Kaydet → .xlsx" ile kaydet. Numbers kullanıyorsan Dosya → Dışa Aktar → Excel.
+
 ## Güvenlik
 
 - **Şifre:** Sadece Erkan abi bilsin. Değiştirmek için Cloudflare'de `ADMIN_PASSWORD`'ü güncelle ve yeniden yayınla. Şifre değişince açık olan bütün oturumlar kapanır.

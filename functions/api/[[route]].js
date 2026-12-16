@@ -17,6 +17,7 @@ const SESSION_DAYS = 30;
 const COOKIE = "vg_session";
 const MAX_PHOTOS = 40;
 const MAX_PHOTO_B64 = 8 * 1024 * 1024; // ~6 MB fotoğraf
+const MAX_IMPORT = 1000;
 
 const enc = new TextEncoder();
 const json = (obj, status = 200, headers = {}) =>
@@ -243,6 +244,57 @@ export async function onRequest({ request, env, params }) {
         });
         const finance = fin ? await saveFin(id, fin, saved, `Kayıt: ${saved.title}`) : undefined;
         return json({ ok: true, items, id, ...(finance ? { finance } : {}) });
+      }
+      // Excel'den toplu aktarım. Her satır { key, item, finance, publish }.
+      // key: satırın kimliği (marka+model+yıl+alış). Aynı Excel tekrar yüklenirse aynı satır ikinci kez eklenmez,
+      // sadece yeni doldurulan alanlar (satış fiyatı, satış tarihi, masraf, not) güncellenir.
+      if (b.op === "import") {
+        const rows = Array.isArray(b.rows) ? b.rows : [];
+        if (!rows.length) return fail("Aktarılacak satır yok.");
+        if (rows.length > MAX_IMPORT) return fail(`Tek seferde en fazla ${MAX_IMPORT} satır aktarılabilir.`);
+        const prep = rows.map((r, n) => {
+          try {
+            const key = str(r.key, 300); if (!key) throw new Error("satır anahtarı yok");
+            const item = clean({ ...(r.item || {}), featured: false });
+            const fin = cleanFin(r.finance || {});
+            const sold = fin.sale_price != null || r.sold === true;
+            item.status = sold ? "satildi" : "taslak";
+            return { key, item, fin, sold, publish: !sold || r.publish === true };
+          } catch (e) { throw new Error(`${n + 1}. satır: ${e.message}`); }
+        });
+        // Aynı dosyada tekrarlanan satırlar tek kayıt sayılır
+        const seen = new Set(), uniq = prep.filter(p => !seen.has(p.key) && seen.add(p.key));
+        const byKey0 = {}; for (const [id, f] of Object.entries(await priv.read(await priv.head()))) if (f.import_key) byKey0[f.import_key] = id;
+        for (const p of uniq) { p.id = byKey0[p.key] || newId(); p.isNew = !byKey0[p.key]; }
+        const stamp = now(), FILL = ["cost", "cost_date", "expenses", "sale_price", "sale_date", "note"];
+        const stats = { added: 0, updated: 0, same: 0 };
+        const finance = await priv.commit({ message: `Excel'den aktarım (${uniq.length} satır)`, mutate: fin => {
+          stats.added = stats.updated = stats.same = 0;
+          for (const p of uniq) {
+            const old = fin[p.id];
+            if (!old) {
+              fin[p.id] = { ...p.fin, import_key: p.key, imported: true, title: p.item.title, category: p.item.category, list_price: p.item.price, updated_at: stamp };
+              stats.added++; continue;
+            }
+            const patch = {};
+            for (const k of FILL) if (p.fin[k] != null && p.fin[k] !== old[k]) patch[k] = p.fin[k];
+            if (Object.keys(patch).length) { fin[p.id] = { ...old, ...patch, updated_at: stamp }; stats.updated++; p.changedSale = "sale_price" in patch; }
+            else stats.same++;
+          }
+          return { data: fin };
+        } });
+        // İlanlar: yeni satırlar taslak (ya da satılmışsa isteğe bağlı arşiv) olarak eklenir;
+        // önceden aktarılmış bir ilanın Excel'de satış fiyatı yeni yazıldıysa ilan "Satıldı" yapılır.
+        const toAdd = uniq.filter(p => p.isNew && p.publish), toSell = uniq.filter(p => !p.isNew && p.changedSale && p.sold);
+        let items;
+        if (toAdd.length || toSell.length) {
+          items = await pub.commit({ message: `Excel'den aktarım: ${toAdd.length} yeni ilan`, mutate: l => {
+            const ids = new Set(l.map(i => i.id)), sell = new Set(toSell.map(p => p.id));
+            const fresh = toAdd.filter(p => !ids.has(p.id)).map(p => ({ id: p.id, ...p.item, photos: [], created_at: stamp }));
+            return { data: [...fresh, ...l.map(i => sell.has(i.id) && i.status !== "satildi" ? { ...i, status: "satildi" } : i)] };
+          } });
+        } else items = await pub.read(await pub.head());
+        return json({ ok: true, items, finance, stats });
       }
       return fail("Bilinmeyen işlem.");
     }
