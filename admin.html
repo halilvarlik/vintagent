@@ -91,6 +91,13 @@ dialog#saleDlg{border:1px solid var(--line);background:#262019;color:var(--ink);
 dialog#saleDlg::backdrop{background:rgba(0,0,0,.6)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #f_photos:focus-visible+*,label[for=f_photos]:focus-within{outline:2px solid var(--brass)}
+.xdrop{text-align:center;margin-top:14px;padding:34px 16px}
+.xmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
+.xmap div{border:1px solid var(--line);background:#262019;padding:10px 12px}
+.xmap b{display:block;font-size:14px;overflow-wrap:anywhere}.xmap small{display:block;color:var(--mute);font-size:12px;margin:2px 0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xmap select{min-height:38px;padding:6px 8px;font-size:14px}.xmap div.on{border-color:#5a4632}
+.xtbl td:last-child,.xtbl th:last-child{text-align:left;white-space:normal}
+.xtbl td.bad{color:#f09a8c}.xtbl td.new{color:#8fd19e}
 @media(max-width:520px){header{flex-wrap:nowrap;gap:8px}header h1{font-size:16px;letter-spacing:.08em}header h1 small{display:none}header .btn{padding:0 12px;font-size:14px}}
 </style>
 </head>
@@ -109,7 +116,7 @@ dialog#saleDlg::backdrop{background:rgba(0,0,0,.6)}
     </form>
   </section>
 
-  <nav class="views" id="views" hidden><button type="button" data-v="listView" aria-pressed="true">Envanter</button><button type="button" data-v="reportView" aria-pressed="false">Kâr / zarar</button></nav>
+  <nav class="views" id="views" hidden><button type="button" data-v="listView" aria-pressed="true">Envanter</button><button type="button" data-v="reportView" aria-pressed="false">Kâr / zarar</button><button type="button" data-v="importView" aria-pressed="false">Excel'den aktar</button></nav>
 
   <section id="listView" hidden>
     <div class="top"><h2>Envanter <span class="mono" id="count" style="color:var(--mute)"></span></h2><button class="btn solid" id="newBtn">+ Yeni enstrüman</button></div>
@@ -133,6 +140,32 @@ dialog#saleDlg::backdrop{background:rgba(0,0,0,.6)}
     <div class="tbl"><table><thead><tr><th>Satış tarihi</th><th>Enstrüman</th><th>Alış</th><th>Masraf</th><th>Satış</th><th>Kâr</th><th>Marj</th></tr></thead><tbody id="rows"></tbody></table></div>
     <h3 class="rh">Stok (satılmamış)</h3>
     <div class="kpis" id="stock"></div>
+  </section>
+
+  <section id="importView" hidden>
+    <div class="top"><h2>Excel'den aktar</h2><span class="hint">Dosya bu bilgisayarda okunur. Alış ve satış bilgileri sitede görünmez.</span></div>
+    <div id="xDrop" class="box xdrop">
+      <label for="xFile" class="btn solid" style="cursor:pointer">Excel dosyasını seç</label>
+      <input id="xFile" type="file" accept=".xlsx,.xlsm,.csv,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv" class="vh">
+      <p class="hint">Ya da dosyayı bu kutunun içine sürükleyip bırak. Excel (.xlsx) ya da CSV olabilir.</p>
+      <p class="hint">Aynı dosyayı daha sonra tekrar yükleyebilirsin: önceden aktarılan satırlar ikinci kez eklenmez, sadece yeni satırlar eklenir ve sonradan yazılan satış fiyatları güncellenir.</p>
+    </div>
+    <div id="xStep" hidden>
+      <div class="rtools">
+        <span><b id="xName"></b> <span class="hint" id="xInfo"></span></span>
+        <label style="margin:0;display:flex;gap:10px;align-items:center" id="xSheetWrap">Sayfa <select id="xSheet"></select></label>
+      </div>
+      <h3 class="rh">1. Sütunlar</h3>
+      <p class="hint" style="margin-top:-4px">Her sütunun ne olduğunu otomatik tahmin ettim. Yanlışsa yanındaki menüden düzelt, kullanılmayacaksa "Kullanma" seç.</p>
+      <div class="xmap" id="xMap"></div>
+      <h3 class="rh">2. Önizleme</h3>
+      <div class="kpis" id="xKpis"></div>
+      <div id="xWarn"></div>
+      <div class="tbl xtbl"><table><thead><tr><th>Satır</th><th>Enstrüman</th><th>Kategori</th><th>Alış</th><th>Satış</th><th>Ne olacak</th></tr></thead><tbody id="xRows"></tbody></table></div>
+      <label class="check"><input id="xPub" type="checkbox"> Satılmış olanları sitedeki "Arşiv" bölümüne de ekle (fotoğrafsız görünürler)</label>
+      <p class="hint">İşaretlemezsen satılmışlar sadece Kâr / zarar sayfasına girer. Satılmamışlar her zaman <b>taslak</b> olarak eklenir: fotoğraf ve fiyat ekleyip "Satışta" yapınca sitede görünürler.</p>
+      <div style="display:flex;gap:8px;margin-top:18px;flex-wrap:wrap"><button class="btn solid" id="xGo" type="button">Aktar</button><button class="btn" id="xReset" type="button">Başka dosya seç</button></div>
+    </div>
   </section>
 
   <section id="formView" class="box" hidden>
@@ -200,6 +233,7 @@ dialog#saleDlg::backdrop{background:rgba(0,0,0,.6)}
 </main>
 
 <script src="config.js"></script>
+<script src="assets/excel-okuyucu.js"></script>
 <script>
 {
 const C = window.VINTAGENT || {};
@@ -212,8 +246,8 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tl = n => n == null || n === "" ? "Fiyat için sorunuz" : Number(n).toLocaleString("tr-TR") + " TL";
 const nm = i => i.title || [i.year, i.brand, i.model].filter(Boolean).join(" ");
-const VIEWS = ["loginView","listView","formView","reportView"];
-const show = v => { VIEWS.forEach(x => $(x).hidden = x !== v); $("views").hidden = !(v === "listView" || v === "reportView");
+const VIEWS = ["loginView","listView","formView","reportView","importView"];
+const show = v => { VIEWS.forEach(x => $(x).hidden = x !== v); $("views").hidden = !["listView","reportView","importView"].includes(v);
   document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.v === v))); };
 const tlx = n => n == null ? "—" : Math.round(n).toLocaleString("tr-TR") + " TL";
 const signed = n => n == null ? "—" : (n > 0 ? "+" : n < 0 ? "−" : "") + Math.abs(Math.round(n)).toLocaleString("tr-TR") + " TL";
@@ -416,7 +450,7 @@ $("form").onsubmit = async e => {
 function ledger() {
   return Object.entries(finance).map(([id, f]) => {
     const it = items.find(i => i.id === id);
-    return { id, ...f, title: it ? nm(it) : (f.title || "(adsız)"), category: it?.category || f.category || "", status: it ? it.status : "silindi", list_price: it?.price ?? f.list_price ?? null, profit: profitOf(f) };
+    return { id, ...f, title: it ? nm(it) : (f.title || "(adsız)"), category: it?.category || f.category || "", status: it ? it.status : (f.imported && !f.deleted ? "kayit" : "silindi"), list_price: it?.price ?? f.list_price ?? null, profit: profitOf(f) };
   });
 }
 const ym = d => d.slice(0, 7);
@@ -467,9 +501,224 @@ $("period").addEventListener("change", renderReport);
 $("csvBtn").onclick = () => {
   const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
   const head = ["Satış tarihi","Enstrüman","Kategori","Durum","Alış tarihi","Alış (TL)","Masraf (TL)","Satış (TL)","Kâr (TL)","Not"];
-  const lines = ledger().sort((a, b) => String(b.sale_date || "").localeCompare(String(a.sale_date || ""))).map(r => [r.sale_date, r.title, r.category, r.status === "silindi" ? "İlan silindi" : (STAT[r.status] || r.status), r.cost_date, r.cost, r.expenses, r.sale_price, r.profit, r.note].map(q).join(";"));
+  const lines = ledger().sort((a, b) => String(b.sale_date || "").localeCompare(String(a.sale_date || ""))).map(r => [r.sale_date, r.title, r.category, r.status === "silindi" ? "İlan silindi" : r.status === "kayit" ? "Excel kaydı" : (STAT[r.status] || r.status), r.cost_date, r.cost, r.expenses, r.sale_price, r.profit, r.note].map(q).join(";"));
   const blob = new Blob(["\ufeff" + [head.map(q).join(";"), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `vintagent-kar-zarar-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+};
+
+// ---- Excel'den aktarım ----
+const XF = [["", "Kullanma"], ["title", "Ürün adı (marka + model birlikte)"], ["brand", "Marka"], ["model", "Model"], ["year", "Üretim yılı"],
+  ["category", "Kategori / tür"], ["condition", "Kondisyon"], ["country", "Menşei"], ["serial", "Seri no"], ["price", "İlan fiyatı (sitede görünür)"],
+  ["cost", "Alış fiyatı"], ["cost_date", "Alış tarihi"], ["expenses", "Masraf"], ["sale_price", "Satış fiyatı"], ["sale_date", "Satış tarihi"],
+  ["status", "Durum (satıldı mı?)"], ["note", "Not (gizli)"], ["description", "Açıklama (sitede görünür)"]];
+const XL = Object.fromEntries(XF);
+const low = s => String(s ?? "").toLocaleLowerCase("tr-TR").replace(/[çğıöşüâî]/g, c => ({ç:"c",ğ:"g",ı:"i",ö:"o",ş:"s",ü:"u",â:"a",î:"i"}[c])).replace(/[^a-z0-9]+/g, " ").trim();
+// Sütun başlığından ne olduğunu tahmin eder (sıra önemli: özelden genele)
+const GUESS = [
+  [/kar|zarar|marj|kazanc|toplam/, ""],
+  [/(satis|satildigi|satilan|cikis) ?(tarih)|tarih.*satis/, "sale_date"],
+  [/(alis|alim|alinma|alindigi|alinan|giris) ?(tarih)|^tarih(i)?$|^date$/, "cost_date"],
+  [/satis|satilan|satildigi|kaca sat|sold|sale/, "sale_price"],
+  [/alis|alim|alinan|maliyet|kaca al|cost|buy/, "cost"],
+  [/masraf|gider|tamir|bakim|kargo|expense/, "expenses"],
+  [/fiyat|price|etiket|liste/, "price"],
+  [/^marka|brand/, "brand"], [/^model/, "model"],
+  [/urun|enstruman|cihaz|malzeme|esya|^ad(i)?$|^isim|item|name/, "title"],
+  [/yil|uretim|year/, "year"], [/mensei|ulke|country|origin/, "country"],
+  [/kategori|^tur|^tip|^cins|grup|category|type/, "category"], [/kondisyon|condition/, "condition"],
+  [/seri|serial/, "serial"], [/durum|satildi mi|stok|status/, "status"],
+  [/aciklama|description/, "description"], [/^not|note/, "note"]];
+const guessField = h => { const n = low(h); if (!n) return ""; for (const [re, f] of GUESS) if (re.test(n)) return f; return ""; };
+const BRANDS2 = ["music man", "ernie ball", "mesa boogie", "tech 21", "way huge", "line 6", "tc electronic", "hughes kettner", "electro harmonix", "dr z", "pro co", "jackson hewitt"];
+function splitTitle(t) {
+  const s = String(t).trim().replace(/\s+/g, " "), n = low(s);
+  for (const b of BRANDS2) if (n.startsWith(b + " ")) { const k = b.split(" ").length; const w = s.split(" "); return [w.slice(0, k).join(" "), w.slice(k).join(" ")]; }
+  const i = s.indexOf(" "); return i < 0 ? [s, ""] : [s.slice(0, i), s.slice(i + 1)];
+}
+function guessCat(text) {
+  const n = " " + low(text) + " ";
+  if (/akustik|acoustic|klasik gitar/.test(n)) return "Akustik Gitar";
+  if (/preamp| di |sansamp|di box/.test(n)) return "Preamp";
+  if (/pedal|overdrive|distortion|fuzz|delay|chorus|flanger|phaser|wah|muff|tube screamer|compressor|looper| ds 1|tremolo pedal/.test(n)) return "Pedal";
+  if (/amfi|amp|bassman|kafa|kabin|combo| head | cab |hiwatt|marshall|vox ac|mesa|twin reverb|deluxe reverb|super reverb|princeton|champ|blues junior|hot rod|orange|jcm|plexi|peavey|bogner|laney/.test(n)) return "Amfi";
+  if (/\bbas\b|bass|precision|jazz bass|rickenbacker 400|stingray|thunderbird|warwick|fretless/.test(n)) return "Bas Gitar";
+  if (/gitar|guitar|strat|tele|les paul| sg |jazzmaster|jaguar|mustang|explorer|flying v|es 3/.test(n)) return "Elektro Gitar";
+  return null;
+}
+function catOf(v, title) {
+  const exact = CATS.find(c => low(c) === low(v)); if (exact) return exact;
+  return (v && guessCat(v)) || guessCat(title) || "Diğer";
+}
+function condOf(v) {
+  const n = low(v); if (!n) return null;
+  if (/mint|sifir|kutulu|yeni/.test(n)) return "Mint";
+  if (/excellent|mukemmel|temiz|cok iyi|very good/.test(n)) return /very good|cok iyi/.test(n) ? "Very Good" : "Excellent";
+  if (/good|iyi/.test(n)) return "Good";
+  if (/fair|orta|idare/.test(n)) return "Fair";
+  if (/project|proje|arizali|tamir/.test(n)) return "Project";
+  return null;
+}
+// "45.000 TL", "45,000", "45.000,50", 45000 → 45000
+function moneyOf(v) {
+  if (v == null || v === "") return null;
+  if (typeof v === "number") return Number.isFinite(v) && v >= 0 ? Math.round(v) : NaN;
+  const raw = String(v).trim();
+  if (!raw || /^[-–—.]+$/.test(raw)) return null;
+  let s = raw.replace(/tl|try|₺|\s/gi, "").replace(/[^\d.,]/g, "");
+  if (!/\d/.test(s)) return NaN;
+  const lastDot = s.lastIndexOf("."), lastCom = s.lastIndexOf(",");
+  if (lastDot >= 0 && lastCom >= 0) s = lastCom > lastDot ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
+  else if (lastCom >= 0) s = /,\d{3}$/.test(s) && !/,\d{3},?\d{1,2}$/.test(s) ? s.replace(/,/g, "") : s.replace(/\.(?=.*\.)/g, "").replace(",", ".");
+  else if (lastDot >= 0 && /^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  const n = Number(s); return Number.isFinite(n) && n >= 0 ? Math.round(n) : NaN;
+}
+function dateOf(v) {
+  if (v == null || v === "") return null;
+  if (typeof v === "number") { if (v > 20000 && v < 80000) { const d = new Date(Math.round((v - 25569) * 864e5)); return d.toISOString().slice(0, 10); } return NaN; }
+  const s = String(v).trim(); let m;
+  if ((m = s.match(/^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/))) return valid(+m[1], +m[2], +m[3]);
+  if ((m = s.match(/^(\d{1,2})[-./ ](\d{1,2})[-./ ](\d{2,4})$/))) return valid(m[3].length === 2 ? 2000 + +m[3] : +m[3], +m[2], +m[1]);
+  const AY = ["oca","sub","mar","nis","may","haz","tem","agu","eyl","eki","kas","ara"];
+  if ((m = low(s).match(/^(\d{1,2}) ([a-z]+) (\d{4})$/))) { const k = AY.indexOf(m[2].slice(0, 3)); if (k >= 0) return valid(+m[3], k + 1, +m[1]); }
+  return NaN;
+  function valid(y, mo, d) { const t = new Date(Date.UTC(y, mo - 1, d)); return t.getUTCMonth() === mo - 1 && y > 1950 && y < 2100 ? t.toISOString().slice(0, 10) : NaN; }
+}
+const isSoldWord = v => { const n = low(v); return /satildi|satilan|sold|evet|^var$|^x$|true|dogru/.test(n) && !/satilmadi|satista|hayir/.test(n); };
+
+let xBook = null, xMapNow = [], xHead = 0, xPlan = [];
+const xKeyOf = cols => "vg_xmap:" + cols.map(low).join("|");
+function xHeaderRow(rows) {
+  let best = 0, score = -1;
+  rows.slice(0, 15).forEach((r, i) => { const sc = (r || []).filter(c => typeof c === "string" && guessField(c)).length; if (sc > score) { score = sc; best = i; } });
+  return best;
+}
+async function xOpen(file) {
+  if (!file) return;
+  try { xBook = await VGExcel.read(file); }
+  catch (err) { say(err.message || "Dosya okunamadı."); return; }
+  const sheets = xBook.sheets.filter(s => s.rows.some(r => r.some(c => c != null && c !== "")));
+  if (!sheets.length) { say("Dosyada dolu bir sayfa bulunamadı."); return; }
+  xBook.sheets = sheets;
+  $("xName").textContent = file.name;
+  $("xSheet").innerHTML = sheets.map((s, i) => `<option value="${i}">${esc(s.name)}</option>`).join("");
+  $("xSheetWrap").hidden = sheets.length < 2;
+  // en çok satırı olan sayfayla başla
+  $("xSheet").value = String(sheets.reduce((b, s, i) => s.rows.length > sheets[b].rows.length ? i : b, 0));
+  $("xDrop").hidden = true; $("xStep").hidden = false;
+  xSheetChanged();
+}
+function xSheetChanged() {
+  const rows = xBook.sheets[+$("xSheet").value].rows;
+  xHead = xHeaderRow(rows);
+  const head = rows[xHead] || [], width = Math.max(...rows.map(r => r.length), 0);
+  const cols = Array.from({ length: width }, (_, i) => String(head[i] ?? "").trim() || `Sütun ${i + 1}`);
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(xKeyOf(cols)) || "null"); } catch {}
+  const used = new Set();
+  xMapNow = cols.map((c, i) => {
+    if (saved && saved[i] != null) return { name: c, field: saved[i] };
+    let f = guessField(c); if (f && used.has(f)) f = ""; if (f) used.add(f); return { name: c, field: f };
+  });
+  $("xMap").innerHTML = xMapNow.map((c, i) => {
+    const ex = rows.slice(xHead + 1).map(r => r[i]).find(v => v != null && v !== "");
+    return `<div class="${c.field ? "on" : ""}"><b>${esc(c.name)}</b><small>${ex == null ? "boş" : "örnek: " + esc(String(ex).slice(0, 40))}</small>
+      <select data-i="${i}" aria-label="${esc(c.name)} sütunu">${XF.map(([k, v]) => `<option value="${k}" ${k === c.field ? "selected" : ""}>${esc(v)}</option>`).join("")}</select></div>`;
+  }).join("");
+  $("xInfo").textContent = `· ${Math.max(0, rows.length - xHead - 1)} satır`;
+  xPreview();
+}
+function xRowsToPlan() {
+  const rows = xBook.sheets[+$("xSheet").value].rows.slice(xHead + 1);
+  const keyByImport = {}; for (const [id, f] of Object.entries(finance)) if (f.import_key) keyByImport[f.import_key] = { id, f };
+  const occ = {};
+  return rows.map((r, k) => {
+    const g = {}; xMapNow.forEach((c, i) => { if (c.field && r[i] != null && String(r[i]).trim() !== "" && g[c.field] == null) g[c.field] = r[i]; });
+    const line = xHead + 2 + k;
+    if (!Object.keys(g).length) return null;
+    const errs = [];
+    let brand = g.brand != null ? String(g.brand).trim() : "", model = g.model != null ? String(g.model).trim() : "";
+    if (g.title != null) { const [b, m] = splitTitle(g.title); if (!brand && !model) { brand = b; model = m; } else if (!model) model = String(g.title).trim(); else if (!brand) brand = b; }
+    if (brand && !model) { const [b, m] = splitTitle(brand); if (m) { brand = b; model = m; } }
+    if (!brand && model) { const [b, m] = splitTitle(model); if (m) { brand = b; model = m; } }
+    if (!brand || !model) errs.push("marka/model yok");
+    const soft = [];
+    let year = null, yearNote = "";
+    if (g.year != null) { const y = typeof g.year === "number" ? g.year : (String(g.year).match(/\b(19|20)\d{2}\b/) || [])[0]; if (y && +y >= 1900 && +y <= 2100 && Number.isInteger(+y)) year = +y; else yearNote = String(g.year); }
+    const fin = {};
+    for (const f of ["cost", "expenses", "sale_price"]) if (g[f] != null) { const v = moneyOf(g[f]); if (Number.isNaN(v)) errs.push(`${XL[f].toLowerCase()} okunamadı (${g[f]})`); else fin[f] = v; }
+    for (const f of ["cost_date", "sale_date"]) if (g[f] != null) { const v = dateOf(g[f]); if (Number.isNaN(v)) soft.push(`${XL[f].toLowerCase()} okunamadı (${g[f]}), boş bırakılacak`); else fin[f] = v; }
+    // yıl ayrı sütunda değilse ürün adının içinden al: "Fender Jazz Bass 1978"
+    if (year == null && g.year == null) { const m = model.match(/(?:^|\s)\(?((?:19[4-9]|20[0-3])\d)\)?(?=\s|$)/); if (m) { year = +m[1]; model = (model.slice(0, m.index) + model.slice(m.index + m[0].length)).replace(/\s+/g, " ").trim() || model; } }
+    if (g.note != null) fin.note = String(g.note).slice(0, 1000);
+    const price = g.price != null ? moneyOf(g.price) : null;
+    if (Number.isNaN(price)) errs.push(`ilan fiyatı okunamadı (${g.price})`);
+    const sold = fin.sale_price != null || (g.status != null && isSoldWord(g.status));
+    if (sold && fin.sale_price != null && !fin.sale_date && fin.cost_date) {} // satış tarihi yoksa rapora tarihsiz girer
+    const title = [brand, model].join(" ");
+    const specs = [g.serial != null ? "Seri no: " + g.serial : "", yearNote ? "Yıl: " + yearNote : ""].filter(Boolean).join("\n");
+    const item = { brand, model, year, country: g.country != null ? String(g.country) : null, category: catOf(g.category, title),
+      condition: condOf(g.condition), originality: "Bilinmiyor", price: Number.isNaN(price) ? null : price, specs: specs || null,
+      description: g.description != null ? String(g.description) : null };
+    const base = [low(brand), low(model), year ?? "", fin.cost ?? "", fin.cost_date ?? ""].join("|");
+    occ[base] = (occ[base] || 0) + 1;
+    const key = base + "#" + occ[base];
+    const ex = keyByImport[key];
+    let what;
+    if (errs.length) what = "Atlanacak: " + errs.join(", ");
+    else if (ex) {
+      const ch = ["cost", "cost_date", "expenses", "sale_price", "sale_date", "note"].filter(f => fin[f] != null && fin[f] !== ex.f[f]);
+      what = ch.length ? "Güncellenecek: " + ch.map(f => XL[f] ? XL[f].toLowerCase() : "not").join(", ") : "Zaten aktarılmış";
+    } else what = sold ? "Yeni · satılmış" : "Yeni · taslak ilan";
+    if (!errs.length && soft.length) what += " · " + soft.join(", ");
+    return { line, key, item, finance: fin, sold, errs, what, ex: !!ex, title: [year, brand, model].filter(Boolean).join(" ") };
+  }).filter(Boolean);
+}
+function xPreview() {
+  xPlan = xRowsToPlan();
+  const ok = xPlan.filter(p => !p.errs.length), fresh = ok.filter(p => !p.ex);
+  const upd = ok.filter(p => p.what.startsWith("Güncellenecek")), bad = xPlan.length - ok.length;
+  $("xKpis").innerHTML = [["Yeni stok (taslak)", fresh.filter(p => !p.sold).length], ["Yeni satış kaydı", fresh.filter(p => p.sold).length], ["Güncellenecek", upd.length], ["Atlanacak", bad]]
+    .map(([k, v]) => `<div class="kpi"><span>${k}</span><b>${v}</b></div>`).join("");
+  const hasName = xMapNow.some(c => ["title", "brand", "model"].includes(c.field));
+  const w = [];
+  if (!hasName) w.push('Ürün adını ya da marka/modeli gösteren sütunu seçmelisin. Yukarıdaki menülerden "Ürün adı", "Marka" ya da "Model" seç.');
+  if (!xMapNow.some(c => c.field === "cost")) w.push("Alış fiyatı sütunu seçilmedi, kâr hesaplanamaz.");
+  if (fresh.some(p => p.sold && !p.finance.sale_date)) w.push("Bazı satışlarda satış tarihi yok. Kâr / zarar sayfasında sadece \"Tüm zamanlar\" seçilince görünürler.");
+  $("xWarn").innerHTML = w.map(t => `<p class="warn">${esc(t)}</p>`).join("");
+  $("xRows").innerHTML = xPlan.length ? xPlan.map(p => `<tr><td>${p.line}</td><td>${esc(p.title || "—")}</td><td>${esc(p.item.category)}</td><td>${esc(tlx(p.finance.cost))}</td><td>${esc(tlx(p.finance.sale_price))}</td><td class="${p.errs.length ? "bad" : p.ex ? "" : "new"}">${esc(p.what)}</td></tr>`).join("")
+    : '<tr><td colspan="6" style="text-align:center;color:var(--mute)">Bu sayfada satır yok.</td></tr>';
+  const n = ok.filter(p => !p.ex || p.what.startsWith("Güncellenecek")).length;
+  $("xGo").disabled = !n; $("xGo").textContent = n ? `${n} kaydı aktar` : "Aktarılacak yeni kayıt yok";
+}
+$("xMap").addEventListener("change", e => {
+  const i = +e.target.dataset.i, f = e.target.value;
+  // aynı alanı iki sütuna verme: eskisini boşalt
+  if (f) xMapNow.forEach((c, k) => { if (k !== i && c.field === f) c.field = ""; });
+  xMapNow[i].field = f;
+  try { localStorage.setItem(xKeyOf(xMapNow.map(c => c.name)), JSON.stringify(xMapNow.map(c => c.field))); } catch {}
+  const keep = $("xSheet").value; xSheetChangedKeep(keep);
+});
+function xSheetChangedKeep() {
+  document.querySelectorAll("#xMap select").forEach((s, k) => { s.value = xMapNow[k].field; s.parentNode.className = xMapNow[k].field ? "on" : ""; });
+  xPreview();
+}
+$("xSheet").addEventListener("change", xSheetChanged);
+$("xFile").onchange = e => { xOpen(e.target.files[0]); e.target.value = ""; };
+const xd = $("xDrop");
+["dragenter","dragover"].forEach(t => xd.addEventListener(t, e => { e.preventDefault(); xd.classList.add("drop"); }));
+["dragleave","drop"].forEach(t => xd.addEventListener(t, e => { e.preventDefault(); if (t === "drop" || !xd.contains(e.relatedTarget)) xd.classList.remove("drop"); }));
+xd.addEventListener("drop", e => xOpen(e.dataTransfer?.files?.[0]));
+$("xReset").onclick = () => { xBook = null; $("xStep").hidden = true; $("xDrop").hidden = false; };
+$("xGo").onclick = async () => {
+  const send = xPlan.filter(p => !p.errs.length && (!p.ex || p.what.startsWith("Güncellenecek")));
+  if (!send.length) return;
+  const btn = $("xGo"); btn.disabled = true; btn.textContent = "Aktarılıyor…";
+  try {
+    const r = await api("save", { op: "import", rows: send.map(p => ({ key: p.key, item: p.item, finance: p.finance, sold: p.sold, publish: $("xPub").checked })) });
+    items = r.items;
+    const s = r.stats || {};
+    say(`Aktarıldı: ${s.added || 0} yeni, ${s.updated || 0} güncellenen kayıt. Satılmamışlar Envanter'de "Taslak" sekmesinde; fotoğraf ekleyip "Satışta" yapınca sitede görünürler.`, true);
+    renderList(); xPreview();
+  } catch (err) { say("Aktarılamadı: " + err.message); xPreview(); }
 };
 
 start();
