@@ -91,6 +91,7 @@ dialog#saleDlg{border:1px solid var(--line);background:#262019;color:var(--ink);
 dialog#saleDlg::backdrop{background:rgba(0,0,0,.6)}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 #f_photos:focus-visible+*,label[for=f_photos]:focus-within{outline:2px solid var(--brass)}
+.pcur{display:grid;grid-template-columns:1fr 112px;gap:6px}
 .xdrop{text-align:center;margin-top:14px;padding:34px 16px}
 .xmap{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,230px),1fr));gap:10px}
 .xmap div{border:1px solid var(--line);background:#262019;padding:10px 12px}
@@ -181,7 +182,8 @@ dialog#saleDlg::backdrop{background:rgba(0,0,0,.6)}
         <datalist id="countries"><option>ABD</option><option>Japonya</option><option>Meksika</option><option>Kore</option><option>Almanya</option><option>İngiltere</option><option>Endonezya</option><option>Çin</option><option>Türkiye</option></datalist>
         <div class="row">
           <div><label for="f_cat">Kategori</label><select id="f_cat"></select></div>
-          <div><label for="f_price">Fiyat (TL)</label><input id="f_price" type="number" min="0" step="1" inputmode="numeric" placeholder="Boşsa 'Fiyat için sorunuz'"></div>
+          <div><label for="f_price">Fiyat</label><div class="pcur"><input id="f_price" type="number" min="0" step="1" inputmode="numeric" placeholder="Boşsa 'Fiyat için sorunuz'"><select id="f_cur" aria-label="Para birimi"><option value="TRY">TL</option><option value="USD">$ Dolar</option><option value="EUR">€ Euro</option></select></div>
+            <p class="hint" id="f_conv"></p></div>
         </div>
       </fieldset>
       <fieldset><legend>Durum</legend>
@@ -225,7 +227,7 @@ dialog#saleDlg::backdrop{background:rgba(0,0,0,.6)}
     <form method="dialog" id="saleForm">
       <h2 style="font-size:24px;margin-bottom:6px">Satıldı</h2>
       <p class="hint" id="saleName" style="margin:0 0 6px"></p>
-      <label for="s_price">Kaça sattın? (TL)</label><input id="s_price" type="number" min="0" step="1" inputmode="numeric" required>
+      <label for="s_price">Kaça sattın? (TL)</label><input id="s_price" type="number" min="0" step="1" inputmode="numeric" required><p class="hint" id="s_hint"></p>
       <label for="s_date">Satış tarihi</label><input id="s_date" type="date" required>
       <div style="display:flex;gap:8px;margin-top:18px"><button class="btn solid" value="ok" style="flex:1">Kaydet</button><button class="btn" value="cancel" formnovalidate>Vazgeç</button></div>
     </form>
@@ -245,6 +247,13 @@ const O = C.GITHUB_OWNER, R = C.GITHUB_REPO, B = C.GITHUB_BRANCH || "main";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const tl = n => n == null || n === "" ? "Fiyat için sorunuz" : Number(n).toLocaleString("tr-TR") + " TL";
+// Döviz: ilan fiyatı dolar/euro girilebilir, TL karşılığı güncel kurla hesaplanır
+let KUR = null;
+const SYM = { USD: "$", EUR: "€" };
+const fx = (n, c) => (c && c !== "TRY" ? SYM[c] + Number(n).toLocaleString("tr-TR") : Number(n).toLocaleString("tr-TR") + " TL");
+const toTL = (n, c) => n == null || n === "" ? null : !c || c === "TRY" ? Number(n) : KUR && KUR[c] ? Math.round(Number(n) * KUR[c] / 10) * 10 : null;
+const priceTxt = i => i.price == null ? "Fiyat için sorunuz" : !i.currency || i.currency === "TRY" ? tl(i.price) : fx(i.price, i.currency) + (toTL(i.price, i.currency) != null ? " (≈ " + tl(toTL(i.price, i.currency)) + ")" : "");
+async function loadKur() { try { const r = await fetch("/api/kur"); const j = await r.json(); if (j.ok) KUR = j; } catch {} }
 const nm = i => i.title || [i.year, i.brand, i.model].filter(Boolean).join(" ");
 const VIEWS = ["loginView","listView","formView","reportView","importView"];
 const show = v => { VIEWS.forEach(x => $(x).hidden = x !== v); $("views").hidden = !["listView","reportView","importView"].includes(v);
@@ -286,6 +295,7 @@ $("views").addEventListener("click", e => { const b = e.target.closest("button")
 
 let items = [], finance = {}, editing = null, photos = [], tab = "hepsi";
 async function start() {
+  loadKur().then(() => { if (!$("listView").hidden) renderList(); if (!$("formView").hidden) calc(); });
   try { const r = await api("list"); items = r.items; finance = r.finance || {}; $("logout").hidden = false; show("listView"); renderList(); }
   catch (err) { if (err.status !== 401) say(err.message); show("loginView"); }
 }
@@ -294,7 +304,8 @@ function finLine(i) {
   const f = finance[i.id]; if (!f) return "";
   const p = profitOf(f);
   if (i.status === "satildi" && f.sale_price != null) return `<span class="fin">Alış ${esc(tlx(f.cost))} · Satış ${esc(tlx(f.sale_price))} · <b class="${cls(p)}">${p == null ? "Kâr hesaplanamadı (alış yok)" : "Kâr " + esc(signed(p))}</b></span>`;
-  if (f.cost != null) return `<span class="fin" style="color:var(--mute)">Alış ${esc(tlx(f.cost + (f.expenses || 0)))}${i.price != null ? ` · beklenen kâr <b class="${cls(i.price - f.cost - (f.expenses || 0))}">${esc(signed(i.price - f.cost - (f.expenses || 0)))}</b>` : ""}</span>`;
+  const lt = toTL(i.price, i.currency);
+  if (f.cost != null) return `<span class="fin" style="color:var(--mute)">Alış ${esc(tlx(f.cost + (f.expenses || 0)))}${lt != null ? ` · beklenen kâr <b class="${cls(lt - f.cost - (f.expenses || 0))}">${esc(signed(lt - f.cost - (f.expenses || 0)))}</b>` : ""}</span>`;
   return "";
 }
 const sortList = l => [...l].sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
@@ -307,7 +318,7 @@ function renderList() {
     const p = imgUrl((i.photos || [])[0] || "");
     return `<div class="item" data-id="${esc(i.id)}">
       ${p ? `<img src="${esc(p)}" alt="">` : '<div class="noimg"></div>'}
-      <div><h3>${i.featured ? '<span class="star" title="Öne çıkan">★</span> ' : ""}${esc(nm(i))}</h3><span class="mono" style="color:var(--mute)">${esc(i.category)} · ${esc(i.condition || "—")} · ${esc(tl(i.price))}</span>${finLine(i)}</div>
+      <div><h3>${i.featured ? '<span class="star" title="Öne çıkan">★</span> ' : ""}${esc(nm(i))}</h3><span class="mono" style="color:var(--mute)">${esc(i.category)} · ${esc(i.condition || "—")} · ${esc(priceTxt(i))}</span>${finLine(i)}</div>
       <div class="acts">
         <select data-act="status" aria-label="Durum">${Object.entries(STAT).map(([k,v]) => `<option value="${k}" ${k===i.status?"selected":""}>${v}</option>`).join("")}</select>
         <button class="btn" data-act="edit">Düzenle</button>
@@ -347,9 +358,12 @@ function askSale(it) {
   return new Promise(res => {
     const d = $("saleDlg"), f = finance[it.id] || {};
     $("saleName").textContent = nm(it);
-    $("s_price").value = f.sale_price ?? it.price ?? ""; $("s_date").value = f.sale_date || today();
+    const foreign = it.currency && it.currency !== "TRY";
+    $("s_price").value = f.sale_price ?? toTL(it.price, it.currency) ?? ""; $("s_date").value = f.sale_date || today();
+    $("s_hint").textContent = foreign && it.price != null ? `İlan fiyatı ${fx(it.price, it.currency)}` + (KUR ? ` · bugünkü kur ${KUR[it.currency].toLocaleString("tr-TR")} TL. Eline geçen TL tutarını yaz.` : ". Kur alınamadı, eline geçen TL tutarını yaz.") : "";
     d.returnValue = "";
-    d.onclose = () => res(d.returnValue === "ok" && $("s_price").value !== "" ? { sale_price: Number($("s_price").value), sale_date: $("s_date").value || today() } : null);
+    d.onclose = () => res(d.returnValue === "ok" && $("s_price").value !== "" ? { sale_price: Number($("s_price").value), sale_date: $("s_date").value || today(),
+      ...(foreign && KUR ? { sale_rate: KUR[it.currency], sale_currency: it.currency } : {}) } : null);
     d.showModal(); $("s_price").focus(); $("s_price").select();
   });
 }
@@ -362,7 +376,7 @@ function openForm(it) {
   $("formTitle").textContent = it ? "Düzenle" : "Yeni enstrüman";
   $("f_brand").value = it?.brand || ""; $("f_model").value = it?.model || "";
   $("f_year").value = it?.year ?? ""; $("f_country").value = it?.country || "";
-  $("f_cat").value = it?.category || CATS[0]; $("f_price").value = it?.price ?? "";
+  $("f_cat").value = it?.category || CATS[0]; $("f_price").value = it?.price ?? ""; $("f_cur").value = it?.currency || "TRY";
   $("f_cond").value = it?.condition || ""; $("f_orig").value = it?.originality || "Bilinmiyor";
   $("f_status").value = it?.status || "satista"; $("f_feat").checked = !!it?.featured;
   $("f_specs").value = it?.specs || ""; $("f_desc").value = it?.description || "";
@@ -374,16 +388,18 @@ function openForm(it) {
   drawThumbs(); show("formView"); window.scrollTo(0, 0);
 }
 function calc() {
-  const cost = numOrNull($("f_cost").value), exp = numOrNull($("f_exp").value) || 0, sale = numOrNull($("f_sale").value), list = numOrNull($("f_price").value);
+  const cur = $("f_cur").value, raw = numOrNull($("f_price").value);
+  const cost = numOrNull($("f_cost").value), exp = numOrNull($("f_exp").value) || 0, sale = numOrNull($("f_sale").value), list = toTL(raw, cur);
+  $("f_conv").textContent = cur === "TRY" ? "" : raw == null ? "Sitede güncel kurla TL karşılığı da gösterilir." : KUR ? `Bugünkü kurla ≈ ${tl(list)} (1 ${SYM[cur]} = ${KUR[cur].toLocaleString("tr-TR")} TL, ${KUR.source}). Sitede her gün güncellenir.` : "Kur şu an alınamadı. Sitede kur gelince TL karşılığı gösterilir.";
   const parts = [];
   if (cost != null) parts.push(`Toplam maliyet <b>${esc(tlx(cost + exp))}</b>`);
   if (cost != null && sale != null) { const p = sale - cost - exp; parts.push(`Kâr <b class="${cls(p)}">${esc(signed(p))}</b>`, `Marj <b class="${cls(p)}">${sale ? Math.round(p / sale * 100) : 0}%</b>`); }
   else if (cost != null && list != null) { const p = list - cost - exp; parts.push(`İlan fiyatından satılırsa kâr <b class="${cls(p)}">${esc(signed(p))}</b>`); }
   $("calc").innerHTML = parts.length ? parts.map(x => `<span>${x}</span>`).join("") : '<span class="hint" style="margin:0">Alış fiyatını yazınca kâr burada hesaplanır.</span>';
 }
-["f_cost","f_exp","f_sale","f_price"].forEach(id => $(id).addEventListener("input", calc));
+["f_cost","f_exp","f_sale","f_price"].forEach(id => $(id).addEventListener("input", calc)); $("f_cur").addEventListener("change", calc);
 $("f_status").addEventListener("change", () => {
-  if ($("f_status").value === "satildi") { if ($("f_sale").value === "") $("f_sale").value = $("f_price").value; if (!$("f_sale_date").value) $("f_sale_date").value = today(); calc(); }
+  if ($("f_status").value === "satildi") { if ($("f_sale").value === "") $("f_sale").value = toTL(numOrNull($("f_price").value), $("f_cur").value) ?? ""; if (!$("f_sale_date").value) $("f_sale_date").value = today(); calc(); }
 });
 function drawThumbs() {
   $("thumbs").innerHTML = photos.map((p, i) => `<figure data-i="${i}">${i === 0 ? '<span class="cover">KAPAK</span>' : ""}<img src="${esc(p.url)}" alt="">
@@ -434,10 +450,13 @@ $("form").onsubmit = async e => {
       else order.push({ path: p.path });
     }
     const item = { brand: $("f_brand").value, model: $("f_model").value, year: $("f_year").value, country: $("f_country").value,
-      category: $("f_cat").value, price: $("f_price").value, condition: $("f_cond").value, originality: $("f_orig").value,
+      category: $("f_cat").value, price: $("f_price").value, currency: $("f_cur").value, condition: $("f_cond").value, originality: $("f_orig").value,
       status: $("f_status").value, featured: $("f_feat").checked, specs: $("f_specs").value, description: $("f_desc").value };
     const fin = { cost: $("f_cost").value, cost_date: $("f_cost_date").value, expenses: $("f_exp").value,
       sale_price: $("f_sale").value, sale_date: $("f_sale_date").value, note: $("f_fnote").value };
+    const cur = $("f_cur").value, prevF = (editing && finance[editing.id]) || {};
+    if (cur !== "TRY" && fin.sale_price !== "" && KUR && fin.sale_price != prevF.sale_price) { fin.sale_rate = KUR[cur]; fin.sale_currency = cur; }
+    else if (fin.sale_price !== "" && fin.sale_price == prevF.sale_price) { fin.sale_rate = prevF.sale_rate ?? ""; fin.sale_currency = prevF.sale_currency ?? null; }
     const r = await api("save", { op: "upsert", id: editing?.id, item, add, photos: order, finance: fin });
     items = r.items;
     say(item.status === "taslak" ? "Taslak kaydedildi (sitede görünmüyor)." : "Kaydedildi. Sitede 1–2 dakika içinde görünür.", true);
@@ -493,15 +512,15 @@ function renderReport() {
   const stock = items.filter(i => i.status !== "satildi").map(i => ({ i, f: finance[i.id] || {} }));
   const withCost = stock.filter(s => s.f.cost != null);
   const stokDeger = sum(withCost, s => s.f.cost + (s.f.expenses || 0));
-  const beklenen = sum(withCost.filter(s => s.i.price != null), s => s.i.price - s.f.cost - (s.f.expenses || 0));
+  const beklenen = sum(withCost.filter(s => toTL(s.i.price, s.i.currency) != null), s => toTL(s.i.price, s.i.currency) - s.f.cost - (s.f.expenses || 0));
   $("stock").innerHTML = [["Stoktaki enstrüman", stock.length + " adet", ""], ["Stoğun alış değeri", tlx(stokDeger), ""], ["İlan fiyatlarından satılırsa kâr", signed(beklenen), cls(beklenen)],
     ["Alış fiyatı girilmemiş", (stock.length - withCost.length) + " adet", ""]].map(([k, v, c]) => `<div class="kpi"><span>${k}</span><b class="${c}">${esc(v)}</b></div>`).join("");
 }
 $("period").addEventListener("change", renderReport);
 $("csvBtn").onclick = () => {
   const q = v => '"' + String(v ?? "").replace(/"/g, '""') + '"';
-  const head = ["Satış tarihi","Enstrüman","Kategori","Durum","Alış tarihi","Alış (TL)","Masraf (TL)","Satış (TL)","Kâr (TL)","Not"];
-  const lines = ledger().sort((a, b) => String(b.sale_date || "").localeCompare(String(a.sale_date || ""))).map(r => [r.sale_date, r.title, r.category, r.status === "silindi" ? "İlan silindi" : r.status === "kayit" ? "Excel kaydı" : (STAT[r.status] || r.status), r.cost_date, r.cost, r.expenses, r.sale_price, r.profit, r.note].map(q).join(";"));
+  const head = ["Satış tarihi","Enstrüman","Kategori","Durum","Alış tarihi","Alış (TL)","Masraf (TL)","Satış (TL)","Satış kuru","Kâr (TL)","Not"];
+  const lines = ledger().sort((a, b) => String(b.sale_date || "").localeCompare(String(a.sale_date || ""))).map(r => [r.sale_date, r.title, r.category, r.status === "silindi" ? "İlan silindi" : r.status === "kayit" ? "Excel kaydı" : (STAT[r.status] || r.status), r.cost_date, r.cost, r.expenses, r.sale_price, r.sale_rate ? `${r.sale_rate} (${r.sale_currency})` : "", r.profit, r.note].map(q).join(";"));
   const blob = new Blob(["\ufeff" + [head.map(q).join(";"), ...lines].join("\r\n")], { type: "text/csv;charset=utf-8" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `vintagent-kar-zarar-${today()}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
 };
@@ -564,7 +583,7 @@ function moneyOf(v) {
   if (typeof v === "number") return Number.isFinite(v) && v >= 0 ? Math.round(v) : NaN;
   const raw = String(v).trim();
   if (!raw || /^[-–—.]+$/.test(raw)) return null;
-  let s = raw.replace(/tl|try|₺|\s/gi, "").replace(/[^\d.,]/g, "");
+  let s = raw.replace(/tl|try|₺|usd|eur|dolar|euro|\$|€|\s/gi, "").replace(/[^\d.,]/g, "");
   if (!/\d/.test(s)) return NaN;
   const lastDot = s.lastIndexOf("."), lastCom = s.lastIndexOf(",");
   if (lastDot >= 0 && lastCom >= 0) s = lastCom > lastDot ? s.replace(/\./g, "").replace(",", ".") : s.replace(/,/g, "");
@@ -656,7 +675,8 @@ function xRowsToPlan() {
     const title = [brand, model].join(" ");
     const specs = [g.serial != null ? "Seri no: " + g.serial : "", yearNote ? "Yıl: " + yearNote : ""].filter(Boolean).join("\n");
     const item = { brand, model, year, country: g.country != null ? String(g.country) : null, category: catOf(g.category, title),
-      condition: condOf(g.condition), originality: "Bilinmiyor", price: Number.isNaN(price) ? null : price, specs: specs || null,
+      condition: condOf(g.condition), originality: "Bilinmiyor", price: Number.isNaN(price) ? null : price,
+      currency: g.price == null ? "TRY" : /\$|usd|dolar/i.test(String(g.price)) || /\$|usd|dolar/i.test(xPriceHead()) ? "USD" : /€|eur/i.test(String(g.price)) || /€|eur/i.test(xPriceHead()) ? "EUR" : "TRY", specs: specs || null,
       description: g.description != null ? String(g.description) : null };
     const base = [low(brand), low(model), year ?? "", fin.cost ?? "", fin.cost_date ?? ""].join("|");
     occ[base] = (occ[base] || 0) + 1;
@@ -672,6 +692,7 @@ function xRowsToPlan() {
     return { line, key, item, finance: fin, sold, errs, what, ex: !!ex, title: [year, brand, model].filter(Boolean).join(" ") };
   }).filter(Boolean);
 }
+const xPriceHead = () => (xMapNow.find(c => c.field === "price") || {}).name || "";
 function xPreview() {
   xPlan = xRowsToPlan();
   const ok = xPlan.filter(p => !p.errs.length), fresh = ok.filter(p => !p.ex);

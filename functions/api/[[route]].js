@@ -119,6 +119,7 @@ const day = (v, label) => {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v))) throw new Error(`${label} geçersiz.`);
   return String(v);
 };
+const rate = v => { const n = Number(v); return v === "" || v == null || !(n > 0 && n < 1e6) ? null : +n.toFixed(4); };
 function clean(x) {
   const year = x.year === "" || x.year == null ? null : Number(x.year);
   if (year !== null && !(Number.isInteger(year) && year >= 1900 && year <= 2100)) throw new Error("Üretim yılı 1900–2100 arasında olmalı.");
@@ -128,6 +129,7 @@ function clean(x) {
     condition: CONDS.includes(x.condition) ? x.condition : null,
     originality: ORIG.includes(x.originality) ? x.originality : "Bilinmiyor",
     price: money(x.price, "Fiyat"),
+    currency: CUR.includes(x.currency) ? x.currency : "TRY",
     status: STAT.includes(x.status) ? x.status : "satista",
     featured: x.featured === true,
     specs: str(x.specs, 4000), description: str(x.description, 8000)
@@ -142,15 +144,51 @@ function cleanFin(f = {}) {
     cost: money(f.cost, "Alış fiyatı"), cost_date: day(f.cost_date, "Alış tarihi"),
     expenses: money(f.expenses, "Masraf"),
     sale_price: money(f.sale_price, "Satış fiyatı"), sale_date: day(f.sale_date, "Satış tarihi"),
+    sale_rate: rate(f.sale_rate), sale_currency: CUR.includes(f.sale_currency) && f.sale_currency !== "TRY" ? f.sale_currency : null,
     note: str(f.note, 1000)
   };
 }
 const newId = () => crypto.randomUUID().replace(/-/g, "").slice(0, 12);
 
+// ---- döviz kuru (herkese açık) ----
+// Önce TCMB'nin günlük kuru (döviz satış), olmazsa iki ücretsiz yedek kaynak. 30 dakika önbellekte tutulur.
+const CUR = ["TRY", "USD", "EUR"];
+async function fetchRates() {
+  const ok = r => r && r.USD > 1 && r.EUR > 1;
+  const tries = [
+    async () => {
+      const t = await (await fetch("https://www.tcmb.gov.tr/kurlar/today.xml", { cf: { cacheTtl: 1800 } })).text();
+      const pick = c => { const m = t.match(new RegExp(`CurrencyCode="${c}"[\\s\\S]*?<ForexSelling>([\\d.]+)</ForexSelling>`)); return m ? Number(m[1]) : null; };
+      const d = (t.match(/Tarih="(\d{2})\.(\d{2})\.(\d{4})"/) || []);
+      return { USD: pick("USD"), EUR: pick("EUR"), date: d[3] ? `${d[3]}-${d[2]}-${d[1]}` : null, source: "TCMB" };
+    },
+    async () => {
+      const j = await (await fetch("https://open.er-api.com/v6/latest/TRY", { cf: { cacheTtl: 1800 } })).json();
+      return { USD: 1 / j.rates.USD, EUR: 1 / j.rates.EUR, date: new Date(j.time_last_update_unix * 1000).toISOString().slice(0, 10), source: "ExchangeRate-API" };
+    },
+    async () => {
+      const j = await (await fetch("https://api.frankfurter.app/latest?from=USD&to=TRY,EUR", { cf: { cacheTtl: 1800 } })).json();
+      return { USD: j.rates.TRY, EUR: j.rates.TRY / j.rates.EUR, date: j.date, source: "ECB" };
+    }
+  ];
+  for (const t of tries) { try { const r = await t(); if (ok(r)) return { ...r, USD: +r.USD.toFixed(4), EUR: +r.EUR.toFixed(4) }; } catch {} }
+  return null;
+}
+async function rateResponse() {
+  const cache = typeof caches !== "undefined" ? caches.default : null, key = new Request("https://vintagent.internal/kur/v1");
+  if (cache) { const hit = await cache.match(key); if (hit) return hit; }
+  const r = await fetchRates();
+  if (!r) return fail("Kur alınamadı.", 503);
+  const res = json({ ok: true, ...r, fetched_at: new Date().toISOString() }, 200, { "Cache-Control": "public, max-age=900" });
+  if (cache) await cache.put(key, new Response(res.clone().body, { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "public, max-age=1800" } }));
+  return res;
+}
+
 // ---- yönlendirme ----
 export async function onRequest({ request, env, params }) {
   const route = [].concat(params.route || []).join("/");
   const method = request.method;
+  if (route === "kur" && method === "GET") return rateResponse();
   if (!env.GITHUB_TOKEN || !env.ADMIN_PASSWORD) return fail("Sunucu ayarları eksik: Cloudflare'de GITHUB_TOKEN ve ADMIN_PASSWORD tanımlanmalı.", 503);
   if (method !== "GET" && request.headers.get("X-Vintagent") !== "1") return fail("Geçersiz istek.", 403);
 
@@ -168,7 +206,7 @@ export async function onRequest({ request, env, params }) {
   // Bir ilanın gizli kaydını günceller (ilan adı ve kategorisi raporda kullanılmak üzere kopyalanır)
   const saveFin = (id, patch, snap, message) => priv.commit({ message, mutate: fin => {
     const old = fin[id] || {};
-    fin[id] = { ...old, ...patch, ...(snap ? { title: snap.title, category: snap.category, list_price: snap.price ?? null } : {}), updated_at: now() };
+    fin[id] = { ...old, ...patch, ...(snap ? { title: snap.title, category: snap.category, list_price: snap.price ?? null, list_currency: snap.currency || "TRY" } : {}), updated_at: now() };
     return { data: fin };
   } });
 
@@ -193,7 +231,7 @@ export async function onRequest({ request, env, params }) {
         } });
         let finance;
         if (fin) {
-          const patch = {}; for (const k of ["sale_price", "sale_date"]) if (k in (b.finance || {})) patch[k] = fin[k];
+          const patch = {}; for (const k of ["sale_price", "sale_date", "sale_rate", "sale_currency"]) if (k in (b.finance || {})) patch[k] = fin[k];
           finance = await saveFin(b.id, patch, snap, `Satış: ${snap.title}`);
         }
         return json({ ok: true, items, ...(finance ? { finance } : {}) });
